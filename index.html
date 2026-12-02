@@ -6,11 +6,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#07090e">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Bendskin Rush — First-Person Moto Arcade Racing</title>
   <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
   <link rel="shortcut icon" href="/assets/logo.svg">
   <link rel="apple-touch-icon" href="/assets/logo.svg">
-  <meta name="description" content="Weave through city traffic, control throttle and brakes in first-person, dodge potholes, and defend your location on the live leaderboard.">
+  <meta name="description" content="Weave through city traffic, control throttle and brakes in first-person 1080p 3D, and defend your location on the live leaderboard.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Bendskin Rush — High-Speed Street Moto Racing">
   <meta property="og:description" content="Weave through city traffic, control throttle and brakes in first-person, and climb the live city leaderboard.">
@@ -21,8 +23,14 @@
   <meta name="twitter:title" content="Bendskin Rush — High-Speed Street Moto Racing">
   <meta name="twitter:description" content="Weave through city traffic, control throttle and brakes in first-person, and climb the live city leaderboard.">
   <meta name="twitter:image" content="./assets/og-preview.jpg">
-  <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2027">
+  <meta name="google-adsense-account" content="ca-pub-4032050439057511">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4032050439057511"
+       crossorigin="anonymous"></script>
+  <script src="vendor/three.min.js" defer></script>
+  <script src="realism3d.js?v=2027" defer></script>
+  <script src="ultra3d.js?v=2027" defer></script>
+  <script src="game.js?v=2027" defer></script>
 </head>
 <body>
   <svg id="game-icon-defs" aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -58,158 +66,153 @@
       </linearGradient>
 
       <symbol id="icon-play" viewBox="0 0 24 24">
-        <polygon points="3,4 13,12 3,20" fill="url(#giDark)" />
-        <polygon points="11,4 22,12 11,20 14,12" fill="url(#giFlame)" />
+        <path d="M6.5 4.2L20 12 6.5 19.8V4.2z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-trophy" viewBox="0 0 24 24">
-        <path d="M7 4h10v6a5 5 0 0 1-10 0V4z" fill="url(#giGold)" stroke="#fef08a" stroke-width="1" />
-        <path d="M7 5H4v3a3 3 0 0 0 3 3M17 5h3v3a3 3 0 0 1-3 3" fill="none" stroke="url(#giGold)" stroke-width="2" stroke-linecap="round" />
-        <rect x="10.5" y="14.5" width="3" height="3.5" fill="url(#giGold)" />
-        <rect x="7" y="18" width="10" height="3" rx="1" fill="url(#giGold)" />
-        <polygon points="12,6 13,8.4 15.5,8.6 13.6,10.2 14.2,12.6 12,11.3 9.8,12.6 10.4,10.2 8.5,8.6 11,8.4" fill="#fffbeb" />
+        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" fill="none" stroke="url(#giGold)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="url(#giGold)" stroke-width="1.7" stroke-linecap="round" />
+        <path d="M12 13v4M9 20h6M10.5 17h3" fill="none" stroke="url(#giSteel)" stroke-width="1.8" stroke-linecap="round" />
       </symbol>
 
       <symbol id="icon-gear" viewBox="0 0 24 24">
-        <path d="M10.4 2h3.2l.7 2.4a7.6 7.6 0 0 1 2 .8l2.1-1.3 2.3 2.3-1.3 2.1c.3.6.6 1.3.8 2L22 11v3l-2.4.7a7.6 7.6 0 0 1-.8 2l1.3 2.1-2.3 2.3-2.1-1.3c-.6.3-1.3.6-2 .8L13.6 22h-3.2l-.7-2.4a7.6 7.6 0 0 1-2-.8l-2.1 1.3-2.3-2.3 1.3-2.1a7.6 7.6 0 0 1-.8-2L2 14v-3l2.4-.7c.2-.7.5-1.4.8-2L3.9 6.2l2.3-2.3 2.1 1.3c.6-.3 1.3-.6 2-.8L10.4 2z" fill="url(#giSteel)" />
-        <circle cx="12" cy="12" r="4" fill="#090d16" stroke="url(#giCyan)" stroke-width="1.8" />
-        <circle cx="12" cy="12" r="1.5" fill="url(#giCyan)" />
+        <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-info" viewBox="0 0 24 24">
-        <path d="M12 2L21 6.5V12c0 5.4-3.8 9.2-9 10.6C6.8 21.2 3 17.4 3 12V6.5L12 2z" fill="url(#giDark)" stroke="url(#giCyan)" stroke-width="1.8" />
-        <polygon points="11,6.2 13.6,6.2 13.1,8.6 10.5,8.6" fill="url(#giGold)" />
-        <polygon points="10.2,10.2 13.4,10.2 12.2,18 9,18" fill="url(#giCyan)" />
+        <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <line x1="12" y1="10.5" x2="12" y2="16.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        <circle cx="12" cy="7.5" r="1.1" fill="currentColor" />
       </symbol>
 
       <symbol id="icon-rider" viewBox="0 0 24 24">
-        <path d="M4 13a8 8 0 0 1 16 0v3.5a2.5 2.5 0 0 1-2.5 2.5H13l-2-2.5H6.5A2.5 2.5 0 0 1 4 14V13z" fill="url(#giSteel)" />
-        <path d="M11 9.5h8.2c.6 1.2.8 2.4.7 3.5H12.5L11 9.5z" fill="url(#giGold)" />
-        <rect x="7" y="13.5" width="4" height="1.8" rx="0.9" fill="#020617" />
+        <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M4.8 19.5c1.2-3.4 4-5.2 7.2-5.2s6 1.8 7.2 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </symbol>
 
       <symbol id="icon-pin" viewBox="0 0 24 24">
-        <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" fill="url(#giFlame)" />
-        <circle cx="12" cy="9" r="2.7" fill="#fffbeb" />
+        <path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 1 0-13 0c0 5.2 6.5 11 6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8" />
       </symbol>
 
       <symbol id="icon-pause" viewBox="0 0 24 24">
-        <polygon points="6,4 10.5,4 9.5,20 5,20" fill="url(#giGold)" />
-        <polygon points="14.5,4 19,4 18,20 13.5,20" fill="url(#giCyan)" />
+        <rect x="6.5" y="4.5" width="3.8" height="15" rx="1.4" fill="currentColor" />
+        <rect x="13.7" y="4.5" width="3.8" height="15" rx="1.4" fill="currentColor" />
       </symbol>
 
       <symbol id="icon-sound-on" viewBox="0 0 24 24">
-        <polygon points="3,9 7.5,9 13,4 13,20 7.5,15 3,15" fill="url(#giSteel)" />
-        <path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="url(#giCyan)" stroke-width="2" stroke-linecap="round" />
+        <path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.8 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </symbol>
 
       <symbol id="icon-sound-off" viewBox="0 0 24 24">
-        <polygon points="3,9 7.5,9 13,4 13,20 7.5,15 3,15" fill="#64748b" />
-        <line x1="16" y1="8" x2="21.5" y2="16" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" />
-        <line x1="21.5" y1="8" x2="16" y2="16" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <line x1="16.5" y1="9" x2="21.5" y2="15" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+        <line x1="21.5" y1="9" x2="16.5" y2="15" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
       </symbol>
 
       <symbol id="icon-tilt" viewBox="0 0 24 24">
-        <g transform="rotate(-14 12 12)">
-          <rect x="7.5" y="3.5" width="9" height="17" rx="2" fill="url(#giDark)" stroke="url(#giCyan)" stroke-width="1.8" />
-          <circle cx="12" cy="17.8" r="1" fill="url(#giGold)" />
-        </g>
-        <path d="M3 10l-1.5 2L3 14M21 10l1.5 2L21 14" fill="none" stroke="url(#giGold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="7.5" y="3.5" width="9" height="17" rx="2" transform="rotate(-12 12 12)" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3 10.5L1.6 12 3 13.5M21 10.5L22.4 12 21 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-restart" viewBox="0 0 24 24">
-        <path d="M20 12a8 8 0 1 1-2.6-5.9L20 4v6h-6l2.4-2.1" fill="none" stroke="url(#giDark)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-home" viewBox="0 0 24 24">
-        <polygon points="12,3 22,11 19.5,11 19.5,20 14,20 14,14 10,14 10,20 4.5,20 4.5,11 2,11" fill="url(#giCyan)" />
+        <path d="M3.5 11.2L12 4l8.5 7.2M5.5 10v9.2a1 1 0 0 0 1 1h4.2v-5.5h2.6v5.5h4.2a1 1 0 0 0 1-1V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-share" viewBox="0 0 24 24">
-        <polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="url(#giGold)" stroke="#ffffff" stroke-width="0.8" />
+        <circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="18" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <line x1="8.2" y1="10.8" x2="15.8" y2="6.7" stroke="currentColor" stroke-width="1.8" />
+        <line x1="8.2" y1="13.2" x2="15.8" y2="17.3" stroke="currentColor" stroke-width="1.8" />
       </symbol>
 
       <symbol id="icon-copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="12" height="13" rx="2" fill="url(#giDark)" stroke="url(#giCyan)" stroke-width="1.8" />
-        <path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1" fill="none" stroke="url(#giGold)" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="8.5" y="8.5" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M5.5 15.5h-1a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 15 5v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </symbol>
 
       <symbol id="icon-revive" viewBox="0 0 24 24">
-        <path d="M12 2L21 7v5.5c0 5-3.6 8.5-9 9.8C6.6 21 3 17.5 3 12.5V7l9-5z" fill="url(#giFlame)" />
-        <polygon points="12.5,6.5 8.5,13 12,13 11.2,17.5 16,11 12.5,11" fill="#fffbeb" />
+        <polygon points="13,2.5 5.5,13 11.5,13 10.5,21.5 18.5,11 12.5,11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-flame" viewBox="0 0 24 24">
-        <path d="M13 2c1 4-2 5.5-2 8.5 0 1.4.8 2.3 2 2.5 1.8-.3 2.8-2 2.4-4 2.4 1.6 3.6 4.2 3.6 6.8A7 7 0 0 1 5 15.8c0-4.4 3.5-8.4 8-13.8z" fill="url(#giFlame)" />
-        <path d="M12 12.5c1.5 1.2 2.4 2.6 2.4 4.1a2.4 2.4 0 1 1-4.8 0c0-1.6.9-2.8 2.4-4.1z" fill="#fef08a" />
+        <path d="M12.5 2.5c.8 3.6-2 5.4-2 8.2 0 1.3.9 2.3 2.2 2.3 1.7 0 2.5-1.6 2.1-3.5 2.5 1.6 3.7 4 3.7 6.5a6.5 6.5 0 1 1-13 0c0-4.2 3.2-8.2 7-13.5z" fill="none" stroke="url(#giFlame)" stroke-width="1.8" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-check" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9.5" fill="url(#giGreen)" />
-        <polyline points="7.5,12.5 10.6,15.6 16.8,9" fill="none" stroke="#052e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline points="4.5,12.5 9.5,17.5 19.5,6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
 
       <symbol id="icon-close" viewBox="0 0 24 24">
-        <line x1="6" y1="6" x2="18" y2="18" stroke="url(#giSteel)" stroke-width="2.8" stroke-linecap="round" />
-        <line x1="18" y1="6" x2="6" y2="18" stroke="url(#giSteel)" stroke-width="2.8" stroke-linecap="round" />
+        <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="icon-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.8" fill="none" stroke="url(#giGold)" stroke-width="1.9" />
+        <circle cx="12" cy="12" r="5.5" fill="none" stroke="url(#giGold)" stroke-width="1.3" opacity="0.7" />
+        <line x1="12" y1="8.5" x2="12" y2="15.5" stroke="url(#giGold)" stroke-width="1.7" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="icon-fuel" viewBox="0 0 24 24">
+        <path d="M5 6.5a1.5 1.5 0 0 1 1.5-1.5h7a1.5 1.5 0 0 1 1.5 1.5V20H5V6.5zM15 9h2.2l1.8 2v6.5a1.5 1.5 0 0 1-3 0V13H15" fill="none" stroke="url(#giFlame)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 2.5L20 6v5.6c0 4.8-3.4 8.5-8 9.9-4.6-1.4-8-5.1-8-9.9V6l8-3.5z" fill="none" stroke="url(#giCyan)" stroke-width="1.8" stroke-linejoin="round" />
+      </symbol>
+
+      <symbol id="icon-magnet" viewBox="0 0 24 24">
+        <path d="M6 5v6.5a6 6 0 0 0 12 0V5h-3.5v6.5a2.5 2.5 0 0 1-5 0V5H6z" fill="none" stroke="url(#giFlame)" stroke-width="1.8" stroke-linejoin="round" />
+      </symbol>
+
+      <symbol id="icon-bike" viewBox="0 0 24 24">
+        <circle cx="5.8" cy="16.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="18.2" cy="16.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M5.8 16.8L10 10.5h4.8l3.4 6.3M13.2 10.5l2-3.2h2.4M8.5 10.5h5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </defs>
   </svg>
 
   <main id="app-container" aria-label="Bendskin Rush Game Viewport">
-    <!-- Layer 0: Crisp Full-Screen HTML5 Game Canvas -->
+    <!-- Layer 0: Real WebGL 3D Engine Canvas (1080p+ Ultra HD) + HTML5 2.5D/Overlay Canvas + Crash Shatter Canvas -->
+    <canvas id="game-canvas-3d" class="hidden"></canvas>
     <canvas id="game-canvas"></canvas>
+    <canvas id="crash-shatter-canvas" class="hidden" aria-hidden="true"></canvas>
 
     <!-- Layer 1: Minimalist HTML/CSS UI Overlay Screens -->
     <div id="ui-layer">
 
-      <!-- 1. Live HUD (Active during race) -->
+      <!-- 1. Live HUD (Active during race — ultra-clean 2027 layout) -->
       <section id="hud-screen" class="ui-screen hidden" aria-label="In-game HUD">
         <header class="hud-top">
-          <div class="hud-top-row">
-            <div class="hud-metrics">
+          <div class="hud-top-row hud-minimal-row">
+            <div class="hud-metrics hud-metrics-stacked">
               <div class="hud-pill hud-score-pill">
                 <span class="hud-label">DISTANCE</span>
                 <span id="hud-score" class="hud-value">0 m</span>
               </div>
-              <div class="hud-pill">
-                <span class="hud-label">BEST</span>
-                <span id="hud-best" class="hud-value">0 m</span>
-              </div>
               <div class="hud-pill hud-bonus-pill">
-                <span class="hud-label">LOOT</span>
-                <span id="hud-bonus" class="hud-value">+0</span>
+                <svg class="game-svg-icon icon-sm" aria-hidden="true"><use href="#icon-coin"></use></svg>
+                <span id="hud-coins" class="hud-value">0</span>
               </div>
             </div>
 
             <div class="hud-actions">
-              <button id="btn-pause" class="btn-sound-toggle" type="button" aria-label="Pause game" title="Pause Game (Space / P)">
+              <button id="btn-pause" class="btn-sound-toggle btn-hud-pause-only" type="button" aria-label="Pause" title="Pause (Esc / P)">
                 <svg class="game-svg-icon"><use href="#icon-pause"></use></svg>
-              </button>
-              <button id="btn-hud-settings" class="btn-sound-toggle" type="button" aria-label="Open settings" title="Settings">
-                <svg class="game-svg-icon"><use href="#icon-gear"></use></svg>
-              </button>
-              <button id="btn-sound" class="btn-sound-toggle" type="button" aria-label="Toggle sound" title="Toggle Web Audio">
-                <svg class="game-svg-icon"><use href="#icon-sound-on"></use></svg>
               </button>
             </div>
           </div>
 
-          <div class="hud-telemetry-row">
-            <div class="hud-badges">
-              <span id="hud-speed" class="hud-mini-badge speed-badge">60 km/h</span>
-              <span id="hud-gear-badge" class="hud-mini-badge gear-badge">G1</span>
-              <span id="hud-quality-badge" class="hud-mini-badge quality-badge">ULTRA HD+</span>
-              <span id="hud-fps" class="hud-mini-badge fps-badge">60 FPS</span>
-              <button id="btn-hud-tilt" class="hud-mini-badge tilt-badge" type="button" title="Toggle or Recenter Phone Tilt Steering">
-                <svg class="game-svg-icon icon-sm"><use href="#icon-tilt"></use></svg>
-                <span class="btn-arcade-label">TILT: ON</span>
-              </button>
-            </div>
-            <button id="btn-test-gameover" class="btn-test-crash" type="button" title="Preview Game Over screen">
-              Test Crash
-            </button>
-          </div>
+          <div id="hud-powerups" class="hud-powerups hidden" aria-label="Active power-ups"></div>
         </header>
 
         <div id="hud-rival-pill" class="hud-rival-pill hidden">RIVAL: 0m</div>
@@ -221,11 +224,10 @@
               <div id="hud-combo-fill" class="combo-bar-fill"></div>
             </div>
           </div>
-          <div id="hud-hint-pill" class="hud-hint-pill">Tilt Phone, &lt;/&gt; Arrows or Swipe to Steer • Space / Pause</div>
         </footer>
 
         <div id="hud-pedals" class="hud-pedals" aria-label="Steering and speed controls">
-          <div class="hud-steer-cluster" role="group" aria-label="Steer Left or Right">
+          <div id="hud-steer-cluster" class="hud-steer-cluster" role="group" aria-label="Steer Left or Right">
             <button id="btn-steer-left" class="thumb-pedal steer-arrow-btn" type="button" aria-label="Steer Left">
               <span class="steer-arrow-icon">&lt;</span>
               <span class="pedal-sub">LEFT</span>
@@ -235,14 +237,23 @@
               <span class="pedal-sub">RIGHT</span>
             </button>
           </div>
-          <div class="hud-speed-cluster" role="group" aria-label="Gas and Brake Pedals">
-            <button id="pedal-brake" class="thumb-pedal pedal-brake" type="button" aria-label="Brake pedal">
-              <span class="pedal-title">BRAKE</span>
+          <div class="hud-speed-cluster" role="group" aria-label="Horn, Gas and Brake Pedals">
+            <button id="btn-horn" class="thumb-pedal pedal-horn" type="button" aria-label="Hold to honk horn" title="Hold Horn (Space / H)">
+              <span class="pedal-title">HORN</span>
               <span class="pedal-sub">HOLD</span>
             </button>
-            <button id="pedal-gas" class="thumb-pedal pedal-gas hidden" type="button" aria-label="Gas pedal">
+            <button id="pedal-brake" class="thumb-pedal car-pedal pedal-brake" type="button" aria-label="Brake car pedal">
+              <span class="car-pedal-pad brake-pad" aria-hidden="true">
+                <span class="car-pedal-treads"></span>
+              </span>
+              <span class="pedal-title">BRAKE</span>
+            </button>
+            <button id="pedal-gas" class="thumb-pedal car-pedal pedal-gas hidden" type="button" aria-label="Accelerator gas car pedal">
+              <span class="car-pedal-pad gas-pad" aria-hidden="true">
+                <span class="car-pedal-rivets"></span>
+                <span class="car-pedal-treads gas-treads"></span>
+              </span>
               <span class="pedal-title">GAS</span>
-              <span class="pedal-sub">DRIVE</span>
             </button>
           </div>
         </div>
@@ -295,41 +306,50 @@
         </div>
 
         <div class="home-bottom-stack">
-          <div id="home-account-bar" class="home-account-bar">
-            <div class="home-account-info">
-              <span id="home-account-badge" class="account-mode-badge guest">GUEST</span>
-              <span id="home-account-name" class="home-account-name">Guest Rider</span>
-              <span class="account-sep">•</span>
-              <svg class="game-svg-icon icon-xs" aria-hidden="true"><use href="#icon-pin"></use></svg>
-              <span id="home-account-location" class="home-account-location">Choose Location</span>
-            </div>
-            <button id="btn-open-account" class="btn-account-pill" type="button">
-              <svg class="game-svg-icon icon-sm"><use href="#icon-rider"></use></svg>
-              <span class="btn-arcade-label">Account / Location</span>
-            </button>
+          <div class="home-coin-chip">
+            <svg class="game-svg-icon icon-sm" aria-hidden="true"><use href="#icon-coin"></use></svg>
+            <span class="btn-arcade-label">BANK:</span>
+            <span id="home-coin-bank" class="home-coin-count">0</span>
+            <span>COINS</span>
           </div>
 
           <div class="action-stack home-menu-grid">
-            <button id="btn-start" class="btn-primary home-play-btn" type="button">
-              <svg class="game-svg-icon"><use href="#icon-play"></use></svg>
+            <button id="btn-start" class="btn-primary home-play-btn home-clean-btn" type="button">
+              <span class="play-btn-sweep" aria-hidden="true"></span>
+              <svg class="game-svg-icon home-icon-anim-play"><use href="#icon-play"></use></svg>
               <span class="btn-arcade-label">PLAY</span>
             </button>
-            <button id="btn-open-leaderboard" class="btn-secondary" type="button">
-              <svg class="game-svg-icon"><use href="#icon-trophy"></use></svg>
-              <span class="btn-arcade-label">LEADERBOARD</span>
-            </button>
-            <button id="btn-open-settings" class="btn-secondary" type="button">
+            <div class="home-two-col-row">
+              <button id="btn-open-leaderboard" class="btn-secondary home-clean-btn home-anim-trophy" type="button">
+                <svg class="game-svg-icon"><use href="#icon-trophy"></use></svg>
+                <span class="btn-arcade-label">LEADERBOARD</span>
+              </button>
+              <button id="btn-open-garage" class="btn-secondary home-clean-btn home-anim-bike" type="button">
+                <svg class="game-svg-icon"><use href="#icon-bike"></use></svg>
+                <span class="btn-arcade-label">GARAGE</span>
+              </button>
+            </div>
+            <button id="btn-open-settings" class="btn-secondary home-clean-btn home-anim-gear" type="button">
               <svg class="game-svg-icon"><use href="#icon-gear"></use></svg>
               <span class="btn-arcade-label">SETTINGS</span>
             </button>
-            <button id="btn-open-about" class="btn-secondary" type="button">
-              <svg class="game-svg-icon"><use href="#icon-info"></use></svg>
-              <span class="btn-arcade-label">ABOUT US</span>
-            </button>
+            <div class="home-bottom-row">
+              <button id="btn-open-account" class="btn-secondary home-clean-btn home-account-shared-btn" type="button">
+                <svg class="game-svg-icon icon-sm"><use href="#icon-rider"></use></svg>
+                <span id="home-account-badge" class="account-mode-badge guest">GUEST</span>
+                <span id="home-account-name" class="home-account-name">Guest Rider</span>
+                <span class="account-sep">•</span>
+                <span id="home-account-location" class="home-account-location">Location</span>
+              </button>
+              <button id="btn-open-about" class="btn-secondary home-clean-btn home-anim-info" type="button">
+                <svg class="game-svg-icon"><use href="#icon-info"></use></svg>
+                <span class="btn-arcade-label">ABOUT US</span>
+              </button>
+            </div>
           </div>
 
           <nav class="policy-footer-links" aria-label="Game information and legal policies">
-            <button class="policy-link" type="button" data-about-tab="about">About</button>
+            <button class="policy-link" type="button" data-about-tab="about">About &amp; Controls</button>
             <span aria-hidden="true">•</span>
             <button class="policy-link" type="button" data-about-tab="privacy">Privacy Policy</button>
             <span aria-hidden="true">•</span>
@@ -605,53 +625,26 @@
         </div>
       </section>
 
-      <!-- 5. Pause Modal -->
-      <section id="pause-modal" class="ui-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
-        <div class="modal-card pause-modal-card">
-          <div class="modal-header">
-            <div>
-              <span class="modal-kicker">RACE SUSPENDED</span>
-              <h2 id="pause-heading" class="modal-title">
-                <svg class="game-svg-icon"><use href="#icon-pause"></use></svg>
-                <span>PAUSED</span>
-              </h2>
-            </div>
-            <button id="btn-close-pause" class="btn-close-modal" type="button" aria-label="Resume race">
-              <svg class="game-svg-icon"><use href="#icon-close"></use></svg>
-            </button>
-          </div>
+      <!-- 5. Transparent Minimalist Pause Modal -->
+      <section id="pause-modal" class="ui-modal pause-transparent-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+        <div class="modal-card pause-modal-card pause-glass-card">
+          <h2 id="pause-heading" class="pause-clean-title">PAUSE</h2>
 
-          <div class="pause-stats-grid">
-            <div class="score-box primary-box">
-              <span class="score-label">DISTANCE</span>
-              <span id="pause-distance" class="score-number">0 m</span>
-            </div>
-            <div class="score-box">
-              <span class="score-label">BEST</span>
-              <span id="pause-best" class="score-number">0 m</span>
-            </div>
-            <div class="score-box">
-              <span class="score-label">COMBO</span>
-              <span id="pause-combo" class="score-number">x1</span>
-            </div>
-          </div>
-
-          <div class="action-stack pause-action-stack">
-            <button id="btn-resume" class="btn-primary" type="button">
+          <div class="pause-icon-dock" role="group" aria-label="Pause Controls">
+            <button id="btn-resume" class="pause-icon-btn pause-icon-primary" type="button" aria-label="Resume" title="Resume">
               <svg class="game-svg-icon"><use href="#icon-play"></use></svg>
-              <span class="btn-arcade-label">RESUME RACE</span>
             </button>
-            <button id="btn-pause-settings" class="btn-secondary" type="button">
+            <button id="btn-sound" class="pause-icon-btn" type="button" aria-label="Toggle Sound" title="Sound On / Off">
+              <svg class="game-svg-icon"><use href="#icon-sound-on"></use></svg>
+            </button>
+            <button id="btn-pause-settings" class="pause-icon-btn" type="button" aria-label="Settings" title="Settings">
               <svg class="game-svg-icon"><use href="#icon-gear"></use></svg>
-              <span class="btn-arcade-label">SETTINGS (QUALITY &amp; CONTROLS)</span>
             </button>
-            <button id="btn-pause-restart" class="btn-secondary" type="button">
+            <button id="btn-pause-restart" class="pause-icon-btn" type="button" aria-label="Restart" title="Restart">
               <svg class="game-svg-icon"><use href="#icon-restart"></use></svg>
-              <span class="btn-arcade-label">RESTART RUN</span>
             </button>
-            <button id="btn-pause-home" class="btn-secondary" type="button">
+            <button id="btn-pause-home" class="pause-icon-btn" type="button" aria-label="Home" title="Home">
               <svg class="game-svg-icon"><use href="#icon-home"></use></svg>
-              <span class="btn-arcade-label">HOME SCREEN</span>
             </button>
           </div>
         </div>
@@ -677,24 +670,24 @@
             <div class="settings-group">
               <div class="settings-label-row">
                 <span class="settings-label">Graphics Quality</span>
-                <span class="settings-badge">3D Engine</span>
+                <span class="settings-badge">Photoreal 1080p+</span>
               </div>
               <div class="quality-grid" role="group" aria-label="Graphics Quality">
                 <button id="btn-quality-low" class="seg-btn" type="button" data-quality="low">
-                  Low 2D
+                  Low 3D
                 </button>
                 <button id="btn-quality-normal" class="seg-btn" type="button" data-quality="normal">
-                  Normal
+                  Medium 720p+
                 </button>
                 <button id="btn-quality-high" class="seg-btn" type="button" data-quality="high">
-                  High 3D
+                  High 1080p
                 </button>
                 <button id="btn-quality-ultra" class="seg-btn active" type="button" data-quality="ultra">
-                  Ultra HD+
+                  Ultra Real 1080p+
                 </button>
               </div>
               <p id="graphics-quality-desc" class="settings-hint">
-                Ultra HD+ active: 3D multi-story city buildings, billboards, truck cabs, dynamic headlights, mirror reflections &amp; 3x crispness.
+                Ultra Real 1080p+ active: photorealistic normal-mapped asphalt, sidewalks, guardrails &amp; gantries, real motorcycle cockpit + anatomical human hands/watch, real cars with drivers &amp; interiors, real rival riders &amp; roadside pedestrians.
               </p>
             </div>
 
@@ -712,7 +705,25 @@
                 </button>
               </div>
               <p id="drive-mode-desc" class="settings-hint">
-                Bike accelerates automatically; tap or hold Brake on the bottom-right to slow before tight traffic.
+                Bike accelerates automatically; hold the Brake car pedal to slow down before tight traffic.
+              </p>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-label-row">
+                <span class="settings-label">Handedness (Control Side)</span>
+                <span class="settings-badge">Mobile UI</span>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Control Handedness">
+                <button id="btn-hand-right" class="seg-btn active" type="button">
+                  Right-Handed (Arrows L • Pedals R)
+                </button>
+                <button id="btn-hand-left" class="seg-btn" type="button">
+                  Left-Handed (Pedals L • Arrows R)
+                </button>
+              </div>
+              <p id="hand-layout-desc" class="settings-hint">
+                Right-Handed layout: &lt; &gt; steering arrows on the Left, Car Pedals &amp; Horn on the Right.
               </p>
             </div>
 
@@ -756,22 +767,84 @@
                 <span class="btn-arcade-label">Sound Effects: ON</span>
               </button>
             </div>
-
-            <div class="settings-group">
-              <div class="settings-label-row">
-                <label class="settings-label" for="input-adsense-pub">Google AdSense Publisher ID</label>
-                <span id="adsense-status-badge" class="settings-badge">Not Linked</span>
-              </div>
-              <input id="input-adsense-pub" class="onboarding-input" type="text" maxlength="28" autocomplete="off" placeholder="ca-pub-XXXXXXXXXXXXXXXX" aria-label="Google AdSense Publisher ID">
-              <p class="settings-hint">
-                Optional: paste your approved <code>ca-pub-...</code> ID to activate Google AdSense script tags on live domains (and update <code>ads.txt</code>).
-              </p>
-            </div>
           </div>
 
           <button id="btn-save-settings" class="btn-primary settings-done-btn" type="button">
             DONE
           </button>
+        </div>
+      </section>
+
+      <!-- 6B. Bikes & Upgrades Garage Modal (Coming Soon Preview) -->
+      <section id="garage-modal" class="ui-modal hidden" role="dialog" aria-modal="true" aria-labelledby="garage-heading">
+        <div class="modal-card garage-modal-card">
+          <div class="modal-header">
+            <div>
+              <span class="modal-kicker">BIKES &amp; PERFORMANCE UPGRADES</span>
+              <h2 id="garage-heading" class="modal-title">
+                <svg class="game-svg-icon"><use href="#icon-bike"></use></svg>
+                <span>MOTO GARAGE</span>
+              </h2>
+            </div>
+            <button id="btn-close-garage" class="btn-close-modal" type="button" aria-label="Close Garage">
+              <svg class="game-svg-icon"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="garage-bank-banner">
+            <div class="garage-bank-left">
+              <svg class="game-svg-icon"><use href="#icon-coin"></use></svg>
+              <span>Your Coin Bank:</span>
+            </div>
+            <strong id="garage-coin-balance" class="garage-coin-total">0 COINS</strong>
+          </div>
+
+          <div class="garage-showroom">
+            <canvas id="garage-bike-canvas" width="460" height="220" aria-label="Full 3D motorcycle turntable preview"></canvas>
+            <div class="garage-showroom-overlay">
+              <span class="garage-preview-badge">FULL 3D BIKE • DRAG TO SPIN</span>
+              <div class="garage-preview-meta">
+                <strong id="garage-preview-name">Bendskin Classic 125</strong>
+                <span id="garage-preview-specs">125cc Street • Agile Handling</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="garage-grid">
+            <article class="garage-card garage-bike-card active-bike" data-garage-bike="classic" tabindex="0">
+              <div class="garage-card-top">
+                <strong>Bendskin Classic 125</strong>
+                <span class="garage-tag owned">ACTIVE</span>
+              </div>
+              <p>Nimble crimson-gold city bike tuned for Douala &amp; Bamenda traffic weaving.</p>
+            </article>
+
+            <article class="garage-card garage-bike-card soon" data-garage-bike="sport" tabindex="0">
+              <div class="garage-card-top">
+                <strong>Okada Sport 250</strong>
+                <span class="garage-tag soon">PREVIEW • SOON</span>
+              </div>
+              <p>Tap to inspect full 3D blue sport chassis &amp; twin discs (500 Coins soon).</p>
+            </article>
+
+            <article class="garage-card garage-bike-card soon" data-garage-bike="superbike" tabindex="0">
+              <div class="garage-card-top">
+                <strong>Douala Superbike 600</strong>
+                <span class="garage-tag soon">PREVIEW • SOON</span>
+              </div>
+              <p>Tap to inspect full 3D gold/carbon 600cc superbike (1,500 Coins soon).</p>
+            </article>
+
+            <article class="garage-card soon">
+              <div class="garage-card-top">
+                <strong>Workshop Upgrades</strong>
+                <span class="garage-tag soon">COMING SOON</span>
+              </div>
+              <p>Upgrade Top Speed, Nitro Fuel Boost, Magnet Range &amp; Shield Core using your account Coins!</p>
+            </article>
+          </div>
+
+          <p class="modal-footnote">Keep collecting Coins on the road (+10) &amp; Sharp Dodges (+1) — Shop unlocks soon!</p>
         </div>
       </section>
 
@@ -810,14 +883,15 @@
             <article id="panel-about" class="about-panel" data-about-panel="about">
               <h3>Welcome to Bendskin Rush</h3>
               <p>
-                <strong>Bendskin Rush</strong> is a lightweight, 60 FPS first-person urban motorcycle racing game built for instant play in mobile and desktop browsers. Weave between yellow taxis, commercial vans, timber trucks, potholes, and road barriers while chasing your personal best and city leaderboard rank.
+                <strong>Bendskin Rush</strong> is a 1080p first-person urban motorcycle racing game built for instant play in mobile and desktop browsers. Weave smoothly between sculpted yellow taxis, clando vans, timber trucks, rival riders, and road barriers while chasing your personal best and city leaderboard rank.
               </p>
-              <h4>How to Ride &amp; Controls</h4>
+              <h4>How to Ride, Signals, Handedness &amp; Controls</h4>
               <ul>
-                <li><strong>Mobile Steering:</strong> Swipe left/right anywhere above the pedals or tap the left/right side of the road to switch lanes. Adjust threshold &amp; turn speed in <em>Settings</em>.</li>
-                <li><strong>Mobile Speed:</strong> In <em>Auto-Drive</em>, hold the bottom-left <strong>BRAKE</strong> pedal to scrub speed before dense traffic. Switch to <em>Manual Gas &amp; Brake</em> in Settings for dedicated <strong>GAS</strong> and <strong>BRAKE</strong> thumb pedals.</li>
-                <li><strong>Desktop Keyboard:</strong> <code>ArrowLeft</code> / <code>A</code> &amp; <code>ArrowRight</code> / <code>D</code> steer; <code>ArrowUp</code> / <code>W</code> accelerate throttle; <code>ArrowDown</code> / <code>S</code> engage front &amp; rear brakes; <code>P</code> or <code>Esc</code> pauses the race.</li>
-                <li><strong>Unlimited Close Calls &amp; Graphics:</strong> Swerve past traffic at the last instant to build unlimited <code>x2</code>, <code>x5</code>, <code>x10+</code> Sharp Dodge multipliers, and choose <em>Low 2D</em>, <em>Normal</em>, <em>High</em>, or <em>Ultra 3D</em> in Settings.</li>
+                <li><strong>Desktop Keyboard:</strong> <code>← / →</code> or <code>A / D</code> steer smoothly; <code>↑ / W</code> throttle; <code>↓ / S</code> brake; <strong>hold <code>Space</code></strong> for continuous Moto Horn (traffic blinks &amp; yields aside!); <code>Esc</code> or <code>P</code> opens Pause Menu (navigate with <code>↑ / ↓</code> and press <code>Enter</code>).</li>
+                <li><strong>Mobile Car Pedals &amp; Left/Right-Handed Swap:</strong> Use <code>&lt; / &gt;</code> steering arrows or swipe (switch <em>Left-Handed / Right-Handed</em> in Settings to swap steering arrows and the car-style <strong>GAS / BRAKE</strong> foot pedals between Left and Right).</li>
+                <li><strong>Vehicle Turn Signals:</strong> Watch every car, van, truck, and rival bike flash its amber turn-signal indicator before changing lanes so you can react cleanly at high speed.</li>
+                <li><strong>Per-Account Coins &amp; Full-Bike Garage:</strong> Collect spinning Gold Coins (<code>+10</code>) and Sharp Dodges (<code>+1</code>) stored privately per account. Open <strong>Garage</strong> to inspect every motorcycle in full rotatable 3D!</li>
+                <li><strong>Photorealistic 3D Graphics Ladder:</strong> Choose <em>Low 3D</em> (real-time WebGL 3D), <em>Medium 720p+</em> (supersampled 720p+ 3D cockpit), <em>High 1080p</em> (1080p PBR textures, 16x AF &amp; sculpted meshes), or <em>Ultra Real 1080p+</em> (true normal-mapped asphalt, sidewalks, guardrails &amp; overhead gantries, real sculpted bike cockpit + anatomical human rider hands &amp; watch, real cars with drivers &amp; interiors, real rival riders &amp; roadside pedestrians) in Settings.</li>
               </ul>
             </article>
 

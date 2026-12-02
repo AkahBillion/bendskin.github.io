@@ -58,7 +58,17 @@ body {
   }
 }
 
-/* Layer 0: Game Canvas */
+/* Layer 0: Real WebGL 3D Canvas + 2.5D/Overlay Canvas */
+#game-canvas-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  touch-action: none;
+}
+
 #game-canvas {
   position: absolute;
   inset: 0;
@@ -67,6 +77,66 @@ body {
   display: block;
   z-index: 1;
   touch-action: none;
+}
+
+#crash-shatter-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 9;
+  pointer-events: none;
+  touch-action: none;
+}
+
+#crash-shatter-canvas.crash-flash-pop {
+  animation: shatter-impact-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#app-container.crash-jolting {
+  animation: crash-viewport-jolt 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shatter-impact-pop {
+  0% {
+    filter: brightness(2.1) contrast(1.35);
+    transform: scale(1.03);
+  }
+  35% {
+    filter: brightness(1.3) contrast(1.15);
+    transform: scale(1.005);
+  }
+  100% {
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes crash-viewport-jolt {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  12% { transform: translate3d(-9px, 7px, 0) rotate(-1.4deg); }
+  26% { transform: translate3d(8px, -8px, 0) rotate(1.3deg); }
+  40% { transform: translate3d(-7px, -4px, 0) rotate(-0.9deg); }
+  56% { transform: translate3d(5px, 6px, 0) rotate(0.7deg); }
+  74% { transform: translate3d(-3px, -2px, 0) rotate(-0.35deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+#gameover-screen.shatter-reveal .gameover-card,
+#gameover-screen.shatter-reveal .action-stack {
+  animation: gameover-shatter-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes gameover-shatter-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Layer 1: HTML/CSS UI Overlays */
@@ -616,16 +686,17 @@ button:active {
 .hud-top-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   width: 100%;
 }
 
 .hud-metrics {
   display: flex;
-  gap: 5px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
   min-width: 0;
-  flex-wrap: nowrap;
 }
 
 .hud-pill {
@@ -778,7 +849,7 @@ button:active {
   padding-bottom: 136px;
 }
 
-/* Ergonomic Multi-Touch Mobile Steering & Speed Clusters */
+/* Ergonomic Multi-Touch Mobile Steering & Car Pedal Clusters */
 .hud-pedals {
   position: absolute;
   left: 8px;
@@ -792,12 +863,20 @@ button:active {
   z-index: 12;
 }
 
+.hud-pedals.left-handed {
+  flex-direction: row-reverse;
+}
+
 .hud-steer-cluster,
 .hud-speed-cluster {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: 7px;
   pointer-events: none;
+}
+
+.hud-pedals.left-handed .hud-speed-cluster {
+  flex-direction: row-reverse;
 }
 
 .thumb-pedal {
@@ -839,32 +918,163 @@ button:active {
   line-height: 1;
 }
 
+.pedal-horn {
+  width: 48px;
+  height: 52px;
+  background: rgba(217, 119, 6, 0.86);
+  border: 2px solid rgba(254, 240, 138, 0.72);
+  color: #fffbeb;
+}
+
+.pedal-horn.pressed,
+.pedal-horn:active {
+  background: rgba(245, 158, 11, 0.98);
+  border-color: #ffffff;
+  transform: translateY(2px) scale(0.95);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+}
+
+/* Automotive Car-Style Gas & Brake Foot Pedals */
+.car-pedal {
+  width: auto;
+  height: auto;
+  padding: 5px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.78), rgba(2, 6, 23, 0.92));
+  border: 1.5px solid rgba(148, 163, 184, 0.42);
+  transform-origin: center bottom;
+  transition: transform 0.06s ease-out, box-shadow 0.08s ease-out, border-color 0.08s ease-out;
+}
+
+.car-pedal-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.65);
+}
+
+.brake-pad {
+  width: 58px;
+  height: 36px;
+  border-radius: 7px 7px 10px 10px;
+  background: linear-gradient(180deg, #94a3b8 0%, #334155 18%, #0f172a 100%);
+  border: 2px solid #cbd5e1;
+}
+
+.brake-pad::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ef4444, #f87171, #ef4444);
+}
+
+.gas-pad {
+  width: 40px;
+  height: 58px;
+  border-radius: 7px 7px 12px 12px;
+  background: linear-gradient(180deg, #e2e8f0 0%, #64748b 28%, #1e293b 100%);
+  border: 2px solid #cbd5e1;
+}
+
+.gas-pad::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #22c55e, #4ade80, #22c55e);
+}
+
+.car-pedal-treads {
+  display: block;
+  width: 78%;
+  height: 68%;
+  margin-top: 3px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    0deg,
+    #020617 0px,
+    #020617 4px,
+    #475569 4px,
+    #475569 7px
+  );
+  opacity: 0.92;
+}
+
+.car-pedal-treads.gas-treads {
+  width: 72%;
+  height: 68%;
+  margin-top: 8px;
+  background: repeating-linear-gradient(
+    -14deg,
+    #020617 0px,
+    #020617 4px,
+    rgba(226, 232, 240, 0.55) 4px,
+    rgba(226, 232, 240, 0.55) 6px
+  );
+}
+
+.car-pedal-rivets {
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.car-pedal-rivets::before,
+.car-pedal-rivets::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
 .pedal-brake {
-  background: rgba(185, 28, 28, 0.78);
-  border: 2px solid rgba(254, 202, 202, 0.6);
-  color: #ffffff;
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
 }
 
 .pedal-brake.pressed,
 .pedal-brake:active {
-  background: rgba(239, 68, 68, 0.96);
-  border-color: #ffffff;
-  transform: translateY(3px) scale(0.95);
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+  border-color: #f87171;
+  transform: perspective(180px) rotateX(22deg) translateY(3px) scale(0.96);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.82);
+}
+
+.pedal-brake.pressed .brake-pad,
+.pedal-brake:active .brake-pad {
+  background: linear-gradient(180deg, #fca5a5 0%, #dc2626 35%, #7f1d1d 100%);
 }
 
 .pedal-gas {
-  background: rgba(21, 128, 61, 0.78);
-  border: 2px solid rgba(167, 243, 208, 0.6);
-  color: #ffffff;
+  border-color: rgba(74, 222, 128, 0.65);
+  color: #bbf7d0;
 }
 
 .pedal-gas.pressed,
 .pedal-gas:active {
-  background: rgba(34, 197, 94, 0.96);
-  border-color: #ffffff;
-  transform: translateY(3px) scale(0.95);
-  box-shadow: 0 0 18px rgba(34, 197, 94, 0.75);
+  border-color: #4ade80;
+  transform: perspective(180px) rotateX(26deg) translateY(4px) scale(0.96);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.85);
+}
+
+.pedal-gas.pressed .gas-pad,
+.pedal-gas:active .gas-pad {
+  background: linear-gradient(180deg, #86efac 0%, #16a34a 35%, #14532d 100%);
 }
 
 .pedal-title {
@@ -1745,4 +1955,636 @@ button:active {
   background: rgba(15, 23, 42, 0.8);
   color: #fde047;
   font-size: 11px;
+}
+
+/* =========================================================
+   Clean Shadow-Free Home Buttons, Custom Animations & Rows
+   ========================================================= */
+.home-coin-chip {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.home-coin-count {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-clean-btn {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: none;
+}
+
+.home-play-btn {
+  background: linear-gradient(125deg, #facc15 0%, #f59e0b 48%, #facc15 100%);
+  background-size: 200% 200%;
+  border: 2px solid #fef08a;
+  color: #0f172a;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  border-radius: 6px;
+  animation: playPulseFlow 3.2s ease-in-out infinite;
+}
+
+.play-btn-sweep {
+  position: absolute;
+  top: -40%;
+  left: -35%;
+  width: 34%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+  transform: rotate(22deg);
+  animation: playEnergySweep 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes playEnergySweep {
+  0% {
+    left: -40%;
+  }
+  55%,
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes playPulseFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    transform: translateY(0);
+  }
+  50% {
+    background-position: 100% 50%;
+    transform: translateY(-1.5px);
+  }
+}
+
+.home-icon-anim-play {
+  animation: iconArrowNudge 1.6s ease-in-out infinite;
+}
+
+@keyframes iconArrowNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+.home-two-col-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.home-bottom-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 7px;
+}
+
+.home-menu-grid .home-clean-btn.btn-secondary {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(148, 163, 184, 0.42);
+  padding: 9px 10px;
+  font-size: 12px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.home-menu-grid .home-clean-btn.btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 204, 21, 0.72);
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.home-anim-trophy .game-svg-icon {
+  animation: trophyFloat 2.8s ease-in-out infinite;
+}
+
+.home-anim-bike .game-svg-icon {
+  animation: bikeRev 2.4s ease-in-out infinite;
+}
+
+.home-anim-gear .game-svg-icon {
+  animation: gearSpinSlow 9s linear infinite;
+}
+
+.home-anim-info .game-svg-icon {
+  animation: shieldBob 3s ease-in-out infinite;
+}
+
+@keyframes trophyFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
+@keyframes bikeRev {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes gearSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shieldBob {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.home-account-shared-btn {
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  padding: 9px 10px !important;
+  font-size: 11px !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+}
+
+.home-account-shared-btn .home-account-name {
+  max-width: 68px;
+  font-size: 11px;
+}
+
+.home-account-shared-btn .home-account-location {
+  max-width: 62px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   Active Power-Up Countdown Bars (Fuel, Shield, Magnet)
+   ========================================================= */
+.hud-powerups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.powerup-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  min-width: 112px;
+}
+
+.powerup-pill.fuel {
+  border-color: rgba(249, 115, 22, 0.78);
+}
+
+.powerup-pill.shield {
+  border-color: rgba(56, 189, 248, 0.8);
+}
+
+.powerup-pill.magnet {
+  border-color: rgba(244, 63, 94, 0.78);
+}
+
+.powerup-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.powerup-label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+}
+
+.powerup-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.powerup-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+.powerup-pill.fuel .powerup-fill {
+  background: linear-gradient(90deg, #f97316, #fde047);
+}
+
+.powerup-pill.shield .powerup-fill {
+  background: linear-gradient(90deg, #0ea5e9, #67e8f9);
+}
+
+.powerup-pill.magnet .powerup-fill {
+  background: linear-gradient(90deg, #f43f5e, #38bdf8);
+}
+
+/* =========================================================
+   Pause Keyboard Focus & Garage Modal Cards
+   ========================================================= */
+.pause-action-stack button.kb-focus {
+  outline: 2.5px solid #fde047;
+  outline-offset: 2px;
+  filter: brightness(1.1);
+  transform: scale(1.02);
+}
+
+.garage-bank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.82);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.garage-bank-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+}
+
+.garage-coin-total {
+  color: #fde047;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.garage-showroom {
+  position: relative;
+  width: 100%;
+  height: 178px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(250, 204, 21, 0.35);
+  background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+#garage-bike-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#garage-bike-canvas:active {
+  cursor: grabbing;
+}
+
+.garage-showroom-overlay {
+  position: absolute;
+  inset: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.garage-preview-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.garage-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: linear-gradient(90deg, rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0));
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.garage-preview-meta strong {
+  font-size: 12px;
+  color: #fef08a;
+  font-weight: 900;
+}
+
+.garage-preview-meta span {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.garage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 240px;
+}
+
+.garage-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.garage-bike-card {
+  cursor: pointer;
+}
+
+.garage-bike-card:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.garage-card.preview-selected {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.garage-card.active-bike {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.garage-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.garage-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.garage-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.garage-tag.owned {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+.garage-tag.soon {
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+
+/* =========================================================
+   2027 AAA Minimalist HUD, Transparent Pause & Sleek Home UI
+   ========================================================= */
+.hud-minimal-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.hud-metrics-stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 7px !important;
+  flex: 0 0 auto !important;
+}
+
+.hud-metrics-stacked .hud-pill {
+  min-width: 112px;
+  padding: 6px 13px;
+  border-radius: 12px;
+  background: rgba(8, 11, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.hud-metrics-stacked .hud-bonus-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-width: 96px;
+  padding: 5px 12px;
+  background: rgba(8, 11, 18, 0.52);
+  border-color: rgba(250, 204, 21, 0.34);
+}
+
+.hud-metrics-stacked .hud-bonus-pill .hud-value {
+  font-size: 16px;
+  color: #fde047;
+}
+
+.btn-hud-pause-only {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 14px !important;
+  background: rgba(8, 11, 18, 0.52) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-hud-pause-only:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  transform: scale(1.05);
+}
+
+/* Transparent Frosted-Glass Pause Overlay (NO solid blue card) */
+.pause-transparent-backdrop {
+  background: rgba(4, 6, 10, 0.42) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.pause-glass-card {
+  width: auto !important;
+  min-width: 280px;
+  max-width: 92vw;
+  padding: 28px 28px 30px !important;
+  border-radius: 26px !important;
+  background: rgba(12, 15, 22, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.pause-clean-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.pause-icon-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pause-icon-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pause-icon-btn .game-svg-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.pause-icon-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.pause-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.pause-icon-primary {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.92), rgba(249, 115, 22, 0.92));
+  border-color: rgba(254, 240, 138, 0.7);
+  color: #090d16;
+  box-shadow: 0 12px 30px rgba(249, 115, 22, 0.38);
+}
+
+.pause-icon-primary:hover {
+  background: linear-gradient(135deg, #fde047, #fb923c);
+  color: #090d16;
+}
+
+/* Sleek 2027 AAA Home Screen Polish */
+#start-screen {
+  background: radial-gradient(circle at 50% 24%, rgba(15, 23, 42, 0.12) 0%, rgba(5, 8, 14, 0.72) 100%);
+}
+
+#start-screen .home-clean-btn {
+  border-radius: 16px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 26, 0.62);
+  color: #f1f5f9;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+#start-screen .home-clean-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(22, 28, 42, 0.76);
+}
+
+#start-screen .home-play-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+  border: 1px solid rgba(254, 240, 138, 0.55) !important;
+  color: #090d16 !important;
+  box-shadow: 0 14px 36px rgba(234, 88, 12, 0.42) !important;
+}
+
+#start-screen .home-play-btn:hover {
+  background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%) !important;
+  box-shadow: 0 18px 42px rgba(249, 115, 22, 0.52) !important;
+}
+
+#start-screen .home-coin-chip {
+  background: rgba(10, 14, 22, 0.58);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }

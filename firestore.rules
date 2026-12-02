@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Explicit defense-in-depth: deny all access to any unspecified collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /leaderboard/{playerId} {
+      // Public read-only access for Top 50 Riders & City War standings
+      allow read: if true;
+
+      // Strictly validated create/update with anti-cheat & schema allowlist
+      allow create: if isValidPlayerId(playerId)
+        && isValidSubmission(playerId)
+        && request.resource.data.highScore > 0;
+
+      allow update: if isValidPlayerId(playerId)
+        && isValidSubmission(playerId)
+        && request.resource.data.playerId == resource.data.playerId
+        && request.resource.data.highScore > resource.data.highScore
+        && (request.resource.data.highScore - resource.data.highScore) <= 25000;
+
+      allow delete: if false;
+    }
+
+    function isValidPlayerId(playerId) {
+      return playerId is string
+        && playerId.matches('^[A-Za-z0-9_-]{6,64}$');
+    }
+
+    function isValidSubmission(playerId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'playerId',
+          'nickname',
+          'city',
+          'highScore',
+          'maxCombo',
+          'runDurationSeconds',
+          'signature',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'playerId',
+          'nickname',
+          'city',
+          'highScore',
+          'maxCombo',
+          'runDurationSeconds',
+          'signature',
+          'updatedAt'
+        ])
+        && data.playerId == playerId
+        && data.nickname is string
+        && data.nickname.matches('^[A-Za-z0-9_ -]{2,15}$')
+        && data.city is string
+        && data.city.size() >= 2
+        && data.city.size() <= 24
+        && data.highScore is int
+        && data.highScore >= 1
+        && data.highScore <= 100000
+        && data.maxCombo is int
+        && data.maxCombo >= 1
+        && data.maxCombo <= 10
+        && data.runDurationSeconds is number
+        && data.runDurationSeconds >= 1.0
+        && data.runDurationSeconds <= 7200
+        && data.highScore <= (data.runDurationSeconds * 145 + 220)
+        && data.signature is string
+        && data.signature.size() >= 6
+        && data.signature.size() <= 128;
+    }
+  }
+}

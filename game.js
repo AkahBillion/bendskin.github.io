@@ -21,8 +21,15 @@
   const SPEED_CURVE = {
     LAUNCH_KMH: 60,
     MANUAL_LAUNCH_KMH: 40,
-    MAX_KMH: 165,
-    AUTO_TOP_KMH: 160,
+    MAX_KMH: 205,
+    AUTO_TOP_KMH: 168,
+    NITRO_BONUS_KMH: 36,
+  };
+
+  const POWERUPS = {
+    FUEL_DURATION: 5.5,
+    SHIELD_DURATION: 7.0,
+    MAGNET_DURATION: 8.0,
   };
 
   const WORLD_SPACE = {
@@ -60,13 +67,14 @@
   const GRAPHICS_QUALITIES = ['low', 'normal', 'high', 'ultra'];
 
   const GRAPHICS_DESCRIPTIONS = {
-    low: 'Low 2D active: flat high-contrast 2D shapes, minimal shadows & particles for peak FPS on older phones.',
-    normal: 'Normal quality: classic 2.5D shaded vehicles and smooth road lighting with balanced battery use.',
-    high: 'High 3D active: true perspective 3D extruded vehicles, raised 3D curbs & kiosks, sunbeams, and crisp 2x sharpness.',
-    ultra: 'Ultra HD+ active: 3D multi-story city buildings, billboards, truck cabs, dynamic lights, mirror reflections & max 3x sharpness.',
+    low: 'Low 3D active: real-time Three.js WebGL 3D highway, traffic lights, shadows & armored gloves.',
+    normal: 'Medium 720p+ active: crisp 720p+ supersampled 3D cockpit, visible rider fingers & twin digital/analog dashboard.',
+    high: 'High 1080p PBR active: 1080p supersampled render scale, MSAA anti-aliasing, 16x anisotropic PBR textures & sculpted cars, buildings & trees.',
+    ultra: 'Ultra Real 1080p+ active: photorealistic normal-mapped asphalt, sidewalks, guardrails & gantries, real motorcycle cockpit + anatomical human hands/watch, real cars with drivers & interiors, real rival riders & roadside pedestrians.',
   };
 
-  // Uniform metadata table: stationary hazards stay at speedKmh: 0 (world-locked)
+  // Uniform metadata table: stationary hazards stay at speedKmh: 0 (world-locked),
+  // traffic moves forward at constant world speeds so braking always lets cars pull ahead.
   const ENTITY_CONFIG = {
     pothole: {
       kind: 'hazard',
@@ -96,7 +104,7 @@
     yellow_taxi: {
       kind: 'hazard',
       isVehicle: true,
-      speedKmh: 46,
+      speedKmh: 54,
       width: 78,
       height: 66,
       laneHalfSpan: 0.34,
@@ -104,7 +112,7 @@
     timber_truck: {
       kind: 'hazard',
       isVehicle: true,
-      speedKmh: 34,
+      speedKmh: 46,
       width: 92,
       height: 108,
       laneHalfSpan: 0.36,
@@ -112,7 +120,7 @@
     clando_van: {
       kind: 'hazard',
       isVehicle: true,
-      speedKmh: 52,
+      speedKmh: 60,
       width: 82,
       height: 82,
       laneHalfSpan: 0.34,
@@ -120,7 +128,7 @@
     rival_moto: {
       kind: 'hazard',
       isVehicle: true,
-      speedKmh: 62,
+      speedKmh: 68,
       width: 52,
       height: 64,
       laneHalfSpan: 0.28,
@@ -131,19 +139,29 @@
       speedKmh: 0,
       width: 34,
       height: 40,
-      bonusMeters: 75,
-      label: '+75m FUEL!',
-      color: '#ef4444',
+      coins: 0,
+      label: 'NITRO SPEED BOOST!',
+      color: '#f97316',
     },
-    plantain: {
+    shield: {
       kind: 'collectible',
       isVehicle: false,
       speedKmh: 0,
-      width: 38,
+      width: 36,
+      height: 38,
+      coins: 0,
+      label: 'IMMUNITY SHIELD!',
+      color: '#38bdf8',
+    },
+    magnet: {
+      kind: 'collectible',
+      isVehicle: false,
+      speedKmh: 0,
+      width: 36,
       height: 36,
-      bonusMeters: 50,
-      label: '+50m BOOST!',
-      color: '#84cc16',
+      coins: 0,
+      label: 'COIN MAGNET!',
+      color: '#fb7185',
     },
     coin: {
       kind: 'collectible',
@@ -151,14 +169,13 @@
       speedKmh: 0,
       width: 32,
       height: 32,
-      bonusMeters: 35,
-      label: '+35m GOLD COIN!',
+      coins: 10,
+      label: '+10 COINS!',
       color: '#facc15',
     },
   };
 
   const HAZARD_TYPES = [
-    'pothole',
     'barrier',
     'timber_log',
     'yellow_taxi',
@@ -166,7 +183,7 @@
     'clando_van',
     'rival_moto',
   ];
-  const COLLECTIBLE_TYPES = ['fuel_can', 'plantain', 'coin'];
+  const COLLECTIBLE_TYPES = ['coin', 'shield', 'magnet'];
 
   const GAME_STATE = {
     START: 'START',
@@ -179,6 +196,12 @@
   const STORAGE_PROFILE_KEY = 'bendskin_rush_profile_v2';
   const STORAGE_LEADERBOARD_KEY = 'bendskin_rush_leaderboard_v2_real';
   const STORAGE_SETTINGS_KEY = 'bendskin_rush_settings_v2';
+  const STORAGE_COINS_KEY = 'bendskin_rush_coins_v1';
+  const STORAGE_COINS_MAP_KEY = 'bendskin_rush_coins_by_account_v2';
+  const STORAGE_BEST_MAP_KEY = 'bendskin_rush_best_by_account_v2';
+  const STORAGE_GUEST_ID_KEY = 'bendskin_rush_guest_id_v2';
+  const STORAGE_MIGRATED_V2_KEY = 'bendskin_rush_account_isolation_v2';
+  const ADSENSE_BACKGROUND_PUB_ID = 'ca-pub-4032050439057511';
 
   const API_ORIGIN =
     window.location.hostname.endsWith('.workers.dev') ||
@@ -191,6 +214,7 @@
     leaderboard: `${API_ORIGIN}/api/leaderboard`,
     signup: `${API_ORIGIN}/api/auth/signup`,
     login: `${API_ORIGIN}/api/auth/login`,
+    coins: `${API_ORIGIN}/api/account/coins`,
   };
 
   const CAMEROON_CITIES = [
@@ -241,8 +265,11 @@
   // 2. DOM Elements
   // =========================================================
   const appContainer = document.getElementById('app-container');
+  const canvas3d = document.getElementById('game-canvas-3d');
   const canvas = document.getElementById('game-canvas');
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const crashShatterCanvas = document.getElementById('crash-shatter-canvas');
+  const shatterCtx = crashShatterCanvas ? crashShatterCanvas.getContext('2d', { alpha: true }) : null;
 
   const hudScreen = document.getElementById('hud-screen');
   const startScreen = document.getElementById('start-screen');
@@ -252,7 +279,8 @@
 
   const hudScoreEl = document.getElementById('hud-score');
   const hudBestEl = document.getElementById('hud-best');
-  const hudBonusEl = document.getElementById('hud-bonus');
+  const hudCoinsEl = document.getElementById('hud-coins');
+  const hudPowerupsEl = document.getElementById('hud-powerups');
   const hudSpeedEl = document.getElementById('hud-speed');
   const hudGearBadgeEl = document.getElementById('hud-gear-badge');
   const hudQualityBadgeEl = document.getElementById('hud-quality-badge');
@@ -262,8 +290,11 @@
   const hudComboBadgeEl = document.getElementById('hud-combo-badge');
   const hudComboTextEl = document.getElementById('hud-combo-text');
   const hudComboFillEl = document.getElementById('hud-combo-fill');
+  const hudPedalsEl = document.getElementById('hud-pedals');
+  const hudSteerClusterEl = document.getElementById('hud-steer-cluster');
   const btnSteerLeft = document.getElementById('btn-steer-left');
   const btnSteerRight = document.getElementById('btn-steer-right');
+  const btnHornEl = document.getElementById('btn-horn');
   const pedalBrakeEl = document.getElementById('pedal-brake');
   const pedalGasEl = document.getElementById('pedal-gas');
 
@@ -284,11 +315,19 @@
   const btnEditProfile = document.getElementById('btn-edit-profile');
   const btnGameoverAccount = document.getElementById('btn-gameover-account');
 
-  const homeAccountBar = document.getElementById('home-account-bar');
+  const homeCoinBankEl = document.getElementById('home-coin-bank');
   const homeAccountBadge = document.getElementById('home-account-badge');
   const homeAccountName = document.getElementById('home-account-name');
   const homeAccountLocation = document.getElementById('home-account-location');
   const btnOpenAccount = document.getElementById('btn-open-account');
+  const btnOpenGarage = document.getElementById('btn-open-garage');
+  const garageModal = document.getElementById('garage-modal');
+  const btnCloseGarage = document.getElementById('btn-close-garage');
+  const garageCoinBalanceEl = document.getElementById('garage-coin-balance');
+  const garageBikeCanvas = document.getElementById('garage-bike-canvas');
+  const garagePreviewName = document.getElementById('garage-preview-name');
+  const garagePreviewSpecs = document.getElementById('garage-preview-specs');
+  const garageBikeCards = document.querySelectorAll('.garage-bike-card');
 
   const accountModal = document.getElementById('account-modal');
   const btnCloseAccount = document.getElementById('btn-close-account');
@@ -350,6 +389,9 @@
   const btnModeAuto = document.getElementById('btn-mode-auto');
   const btnModeManual = document.getElementById('btn-mode-manual');
   const driveModeDesc = document.getElementById('drive-mode-desc');
+  const btnHandRight = document.getElementById('btn-hand-right');
+  const btnHandLeft = document.getElementById('btn-hand-left');
+  const handLayoutDesc = document.getElementById('hand-layout-desc');
   const btnTiltToggle = document.getElementById('btn-tilt-toggle');
   const btnTiltCalibrate = document.getElementById('btn-tilt-calibrate');
   const tiltStatusBadge = document.getElementById('tilt-status-badge');
@@ -359,8 +401,6 @@
   const sliderSensitivity = document.getElementById('slider-sensitivity');
   const sensitivityValueEl = document.getElementById('sensitivity-value');
   const btnSettingsSound = document.getElementById('btn-settings-sound');
-  const inputAdsensePub = document.getElementById('input-adsense-pub');
-  const adsenseStatusBadge = document.getElementById('adsense-status-badge');
   const adSlotHome = document.getElementById('ad-slot-home');
   const adSlotGameover = document.getElementById('ad-slot-gameover');
 
@@ -650,14 +690,122 @@
         gain.connect(ctxAudio.destination);
         src.start(now);
         src.stop(now + 0.28);
+
+        // High-frequency windshield glass shatter burst + crystalline splinter pings
+        const glassSrc = ctxAudio.createBufferSource();
+        glassSrc.buffer = noiseBuffer;
+        const glassFilter = ctxAudio.createBiquadFilter();
+        glassFilter.type = 'bandpass';
+        glassFilter.frequency.setValueAtTime(3600, now);
+        glassFilter.Q.setValueAtTime(1.1, now);
+        const glassGain = ctxAudio.createGain();
+        glassGain.gain.setValueAtTime(0.24, now + 0.01);
+        glassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        glassSrc.connect(glassFilter);
+        glassFilter.connect(glassGain);
+        glassGain.connect(ctxAudio.destination);
+        glassSrc.start(now + 0.01);
+        glassSrc.stop(now + 0.24);
+
+        const crystalFreqs = [2250, 3180, 4120, 2690, 3740];
+        crystalFreqs.forEach((freq, idx) => {
+          playTone(freq, freq * 0.72, 0.075, 'triangle', 0.055, 0.015 + idx * 0.032);
+        });
       } catch {
         // No-op
       }
     }
 
+    let activeHornNodes = null;
+
+    function stopContinuousHorn() {
+      if (!activeHornNodes) return;
+      const nodes = activeHornNodes;
+      activeHornNodes = null;
+      try {
+        const ctxAudio = ensureContext();
+        const now = ctxAudio ? ctxAudio.currentTime : 0;
+        if (nodes.gain && ctxAudio) {
+          nodes.gain.gain.cancelScheduledValues(now);
+          nodes.gain.gain.setValueAtTime(Math.max(0.0001, nodes.gain.gain.value || 0.08), now);
+          nodes.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        }
+        window.setTimeout(() => {
+          [nodes.oscA, nodes.oscB].forEach((osc) => {
+            if (!osc) return;
+            try {
+              osc.stop();
+              osc.disconnect();
+            } catch {
+              // Already stopped
+            }
+          });
+          if (nodes.filter) {
+            try { nodes.filter.disconnect(); } catch {}
+          }
+          if (nodes.gain) {
+            try { nodes.gain.disconnect(); } catch {}
+          }
+        }, 70);
+      } catch {
+        // No-op
+      }
+    }
+
+    function startContinuousHorn() {
+      if (muted) return;
+      unlock();
+      if (activeHornNodes) return;
+      try {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+        const now = ctxAudio.currentTime;
+        const oscA = ctxAudio.createOscillator();
+        const oscB = ctxAudio.createOscillator();
+        const filter = ctxAudio.createBiquadFilter();
+        const gain = ctxAudio.createGain();
+
+        oscA.type = 'sawtooth';
+        oscA.frequency.setValueAtTime(482, now);
+        oscB.type = 'square';
+        oscB.frequency.setValueAtTime(612, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2100, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.035);
+
+        oscA.connect(filter);
+        oscB.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxAudio.destination);
+
+        oscA.start(now);
+        oscB.start(now);
+        activeHornNodes = { oscA, oscB, filter, gain };
+      } catch {
+        activeHornNodes = null;
+      }
+    }
+
+    function playHorn() {
+      if (muted) return;
+      unlock();
+      // Punchy dual-tone bendskin moto horn ("BEEP-BEEP!")
+      playTone(490, 485, 0.08, 'sawtooth', 0.11, 0);
+      playTone(620, 614, 0.08, 'square', 0.06, 0);
+      playTone(490, 482, 0.12, 'sawtooth', 0.12, 0.11);
+      playTone(620, 610, 0.12, 'square', 0.07, 0.11);
+    }
+
     function setMuted(nextMuted) {
       muted = Boolean(nextMuted);
-      if (!muted) unlock();
+      if (muted) {
+        stopContinuousHorn();
+      } else {
+        unlock();
+      }
       return muted;
     }
 
@@ -676,6 +824,9 @@
       playRattle,
       playBump,
       playCrash,
+      playHorn,
+      startContinuousHorn,
+      stopContinuousHorn,
       setMuted,
       toggleMute,
       isMuted: () => muted,
@@ -955,8 +1106,9 @@
             username: nickCheck.nickname,
             password: cleanPass,
             city: locCheck.location,
-            playerId: playerId || generatePlayerId(),
+            playerId: generatePlayerId(),
             highScore: Math.max(0, Math.floor(Number(highScore) || 0)),
+            coins: 0,
           }),
         });
         const data = await res.json().catch(() => null);
@@ -969,7 +1121,12 @@
         if (Array.isArray(data.entries)) {
           saveBoard(data.entries);
         }
-        return { ok: true, profile: data.profile };
+        return {
+          ok: true,
+          profile: data.profile,
+          highScore: Number(data.highScore || 0),
+          coins: Number(data.coins || 0),
+        };
       } catch {
         return {
           ok: false,
@@ -1007,12 +1164,36 @@
         if (Array.isArray(data.entries)) {
           saveBoard(data.entries);
         }
-        return { ok: true, profile: data.profile, highScore: Number(data.highScore || 0) };
+        return {
+          ok: true,
+          profile: data.profile,
+          highScore: Number(data.highScore || 0),
+          coins: Number(data.coins || 0),
+        };
       } catch {
         return {
           ok: false,
           error: 'Network offline — cannot log in without internet.',
         };
+      }
+    }
+
+    async function syncAccountCoins(profileObj, coinsValue) {
+      if (!profileObj || profileObj.accountType !== 'registered' || !profileObj.nickname || !profileObj.playerId) {
+        return;
+      }
+      try {
+        await fetch(API_ENDPOINTS.coins, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: profileObj.nickname,
+            playerId: profileObj.playerId,
+            coins: Math.max(0, Math.floor(Number(coinsValue) || 0)),
+          }),
+        });
+      } catch {
+        // Offline tolerance; per-account map still preserves balance locally
       }
     }
 
@@ -1169,11 +1350,41 @@
       syncFromCloud,
       registerAccount,
       loginAccount,
+      syncAccountCoins,
+      generatePlayerId,
     };
   }
 
   const leaderboardService = createLeaderboardService();
   let playerProfile = leaderboardService.loadProfile();
+
+  function getOrCreateGuestPlayerId() {
+    try {
+      if (playerProfile && playerProfile.accountType !== 'registered' && playerProfile.playerId) {
+        localStorage.setItem(STORAGE_GUEST_ID_KEY, playerProfile.playerId);
+        return playerProfile.playerId;
+      }
+      const saved = localStorage.getItem(STORAGE_GUEST_ID_KEY);
+      if (saved && /^[A-Za-z0-9_-]{6,32}$/.test(saved)) {
+        return saved;
+      }
+      const nextId = `gst_${leaderboardService.generatePlayerId().replace(/^u_/, '')}`;
+      localStorage.setItem(STORAGE_GUEST_ID_KEY, nextId);
+      return nextId;
+    } catch {
+      return `gst_${leaderboardService.generatePlayerId().replace(/^u_/, '')}`;
+    }
+  }
+
+  if (playerProfile && playerProfile.accountType !== 'registered' && playerProfile.playerId) {
+    try {
+      if (!localStorage.getItem(STORAGE_GUEST_ID_KEY)) {
+        localStorage.setItem(STORAGE_GUEST_ID_KEY, playerProfile.playerId);
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }
 
   // Expose validation & leaderboard helpers for inspection/anti-cheat verification
   window.BendskinLeaderboard = {
@@ -1190,11 +1401,12 @@
   // =========================================================
   const DEFAULT_SETTINGS = {
     driveMode: 'auto', // 'auto' | 'manual'
+    controlHandedness: 'right', // 'right' (arrows L, pedals R) | 'left' (pedals L, arrows R)
     sensitivity: 1.0,  // 0.5 .. 2.0
     soundMuted: false,
     graphicsQuality: 'ultra', // 'low' | 'normal' | 'high' | 'ultra'
-    tiltSteering: true,
-    adsensePublisherId: '',
+    tiltSteering: false,
+    adsensePublisherId: 'ca-pub-4032050439057511',
   };
 
   function normalizeAdsenseId(raw) {
@@ -1216,10 +1428,11 @@
             : 'ultra';
           return {
             driveMode: parsed.driveMode === 'manual' ? 'manual' : 'auto',
+            controlHandedness: parsed.controlHandedness === 'left' ? 'left' : 'right',
             sensitivity: Number.isFinite(sens) ? Math.max(0.5, Math.min(2.0, sens)) : 1.0,
             soundMuted: Boolean(parsed.soundMuted),
             graphicsQuality: qual,
-            tiltSteering: parsed.tiltSteering !== false,
+            tiltSteering: Boolean(parsed.tiltSteering),
             adsensePublisherId: normalizeAdsenseId(parsed.adsensePublisherId),
           };
         }
@@ -1243,10 +1456,7 @@
 
   let adsenseScriptLoadedFor = '';
   function initAdSense(pubId) {
-    const validId = normalizeAdsenseId(pubId);
-    if (adsenseStatusBadge) {
-      adsenseStatusBadge.textContent = validId ? 'Connected' : 'Not Linked';
-    }
+    const validId = normalizeAdsenseId(pubId) || ADSENSE_BACKGROUND_PUB_ID;
     if (!validId) return;
 
     const host = window.location.hostname || '';
@@ -1281,6 +1491,74 @@
     });
   }
 
+  function readPerAccountMap(storageKey) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore parse errors
+    }
+    return {};
+  }
+
+  function writePerAccountMap(storageKey, mapObj) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(mapObj));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function migrateLegacyScalarsOnce() {
+    try {
+      if (localStorage.getItem(STORAGE_MIGRATED_V2_KEY)) return;
+      localStorage.setItem(STORAGE_MIGRATED_V2_KEY, '1');
+      const pid = (playerProfile && playerProfile.playerId) || '';
+      if (!pid) return;
+      const legacyCoins = parseInt(localStorage.getItem(STORAGE_COINS_KEY) || '0', 10);
+      if (Number.isFinite(legacyCoins) && legacyCoins > 0) {
+        const coinsMap = readPerAccountMap(STORAGE_COINS_MAP_KEY);
+        if (typeof coinsMap[pid] !== 'number') {
+          coinsMap[pid] = legacyCoins;
+          writePerAccountMap(STORAGE_COINS_MAP_KEY, coinsMap);
+        }
+      }
+      const legacyBest = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10);
+      if (Number.isFinite(legacyBest) && legacyBest > 0) {
+        const bestMap = readPerAccountMap(STORAGE_BEST_MAP_KEY);
+        if (typeof bestMap[pid] !== 'number') {
+          bestMap[pid] = legacyBest;
+          writePerAccountMap(STORAGE_BEST_MAP_KEY, bestMap);
+        }
+      }
+    } catch {
+      // Ignore migration errors
+    }
+  }
+  migrateLegacyScalarsOnce();
+
+  function loadCoinBank(accountId = playerProfile && playerProfile.playerId) {
+    const pid = String(accountId || '').trim();
+    if (!pid) return 0;
+    const coinsMap = readPerAccountMap(STORAGE_COINS_MAP_KEY);
+    const val = Number(coinsMap[pid]);
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  }
+
+  function saveCoinBank(value, accountId = playerProfile && playerProfile.playerId) {
+    const pid = String(accountId || '').trim();
+    if (!pid) return;
+    const cleanVal = Math.max(0, Math.floor(Number(value) || 0));
+    const coinsMap = readPerAccountMap(STORAGE_COINS_MAP_KEY);
+    coinsMap[pid] = cleanVal;
+    writePerAccountMap(STORAGE_COINS_MAP_KEY, coinsMap);
+  }
+
   let currentState = GAME_STATE.START;
   let lastTimestamp = 0;
 
@@ -1289,13 +1567,24 @@
   let menuCameraZ = 0;
   let speedKmh = SPEED_CURVE.LAUNCH_KMH;
   let distanceMeters = 0;
-  let bestMeters = loadBestScore();
+  let bestMeters = loadBestScore(playerProfile && playerProfile.playerId);
+  let savedCoinBank = loadCoinBank(playerProfile && playerProfile.playerId);
+  let runCoins = 0;
   let targetBestLineMeters = bestMeters;
   let passedBestThisRun = false;
   let bonusMetersTotal = 0;
   let selectedCityFilter = 'All';
   let activeLeaderboardTab = 'riders';
   let revivedThisRun = false;
+
+  // Timed Power-Ups (seconds remaining)
+  let fuelBoostTimer = 0;
+  let shieldTimer = 0;
+  let magnetTimer = 0;
+  let hornHeld = false;
+  let hornYieldTimer = 0;
+  let pauseFocusIndex = 0;
+  let ultra3DEnabled = false;
 
   // Run anti-cheat telemetry
   let runDurationSeconds = 0;
@@ -1323,6 +1612,19 @@
   let rattleTimer = 0;
   let crashFlash = 0;
   let crashShakeTimer = 0;
+  let crashRevealTimeoutId = null;
+  const crashShatterState = {
+    active: false,
+    elapsed: 0,
+    width: 400,
+    height: 720,
+    originX: 0.5,
+    originY: 0.44,
+    rays: [],
+    rings: [],
+    facets: [],
+    shards: [],
+  };
 
   // Entities, celebration & world-locked scenery
   let entities = [];
@@ -1377,6 +1679,11 @@
       saveSettings(userSettings);
       applySettingsUi();
     },
+    setControlHandedness: (hand) => {
+      userSettings.controlHandedness = hand === 'left' ? 'left' : 'right';
+      saveSettings(userSettings);
+      applySettingsUi();
+    },
     setSensitivity: (val) => {
       const n = Number(val);
       if (Number.isFinite(n)) {
@@ -1413,36 +1720,67 @@
   };
 
   // =========================================================
-  // 5b. Persistence & Resize
+  // 5b. Persistence & 720p+ Crisp Resize
   // =========================================================
-  function loadBestScore() {
-    try {
-      const saved = localStorage.getItem(STORAGE_BEST_KEY);
-      const parsed = saved ? parseInt(saved, 10) : 0;
-      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-    } catch {
-      return 0;
-    }
+  function loadBestScore(accountId = playerProfile && playerProfile.playerId) {
+    const pid = String(accountId || '').trim();
+    if (!pid) return 0;
+    const bestMap = readPerAccountMap(STORAGE_BEST_MAP_KEY);
+    const val = Number(bestMap[pid]);
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
   }
 
-  function saveBestScore(value) {
-    try {
-      localStorage.setItem(STORAGE_BEST_KEY, String(Math.floor(value)));
-    } catch {
-      // Ignore storage errors in private browsing modes
-    }
+  function saveBestScore(value, accountId = playerProfile && playerProfile.playerId) {
+    const pid = String(accountId || '').trim();
+    if (!pid) return;
+    const cleanVal = Math.max(0, Math.floor(Number(value) || 0));
+    const bestMap = readPerAccountMap(STORAGE_BEST_MAP_KEY);
+    bestMap[pid] = cleanVal;
+    writePerAccountMap(STORAGE_BEST_MAP_KEY, bestMap);
   }
 
-  function getQualityDprCap() {
-    switch (userSettings.graphicsQuality) {
-      case 'low':
-        return 1;
-      case 'normal':
-        return 1.5;
-      case 'high':
-        return 2;
-      default:
-        return 3;
+  function getQualityDprCap(cssWidth, cssHeight) {
+    const w = Math.max(1, cssWidth || 400);
+    const h = Math.max(1, cssHeight || 720);
+    const sysDpr = window.devicePixelRatio || 1;
+    // Smart pixel budget prevents desktop monitors from being forced into 4K/5K backing buffers
+    const maxPixels =
+      userSettings.graphicsQuality === 'ultra'
+        ? 2560 * 1440
+        : userSettings.graphicsQuality === 'high'
+          ? 1920 * 1080
+          : userSettings.graphicsQuality === 'normal'
+            ? 1440 * 810
+            : 1120 * 630;
+    const budgetDpr = Math.sqrt(maxPixels / (w * h));
+    const tierCap =
+      userSettings.graphicsQuality === 'ultra'
+        ? 1.75
+        : userSettings.graphicsQuality === 'high'
+          ? 1.5
+          : userSettings.graphicsQuality === 'normal'
+            ? 1.25
+            : 1.0;
+    return Math.max(1.0, Math.min(tierCap, budgetDpr, Math.max(1.0, sysDpr)));
+  }
+
+  function syncUltra3DMode(cssWidth, cssHeight) {
+    const wants3D =
+      userSettings.graphicsQuality === 'low' ||
+      userSettings.graphicsQuality === 'normal' ||
+      userSettings.graphicsQuality === 'high' ||
+      userSettings.graphicsQuality === 'ultra';
+    const engine = window.BendskinUltra3D;
+    let ready = false;
+    if (wants3D && canvas3d && engine && engine.isSupported()) {
+      ready = engine.init(canvas3d);
+      if (ready && typeof cssWidth === 'number' && typeof cssHeight === 'number') {
+        engine.resize(cssWidth, cssHeight, userSettings.graphicsQuality);
+      }
+    }
+    ultra3DEnabled = ready;
+    if (canvas3d) {
+      canvas3d.classList.toggle('hidden', !ultra3DEnabled);
     }
   }
 
@@ -1450,7 +1788,7 @@
     const rect = appContainer.getBoundingClientRect();
     const cssWidth = Math.max(1, rect.width);
     const cssHeight = Math.max(1, rect.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, getQualityDprCap());
+    const dpr = getQualityDprCap(cssWidth, cssHeight);
 
     canvas.width = Math.round(cssWidth * dpr);
     canvas.height = Math.round(cssHeight * dpr);
@@ -1459,6 +1797,315 @@
 
     const scale = (cssWidth * dpr) / LOGICAL_WIDTH;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    if (crashShatterCanvas && shatterCtx) {
+      const shatterDpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+      crashShatterCanvas.width = Math.round(cssWidth * shatterDpr);
+      crashShatterCanvas.height = Math.round(cssHeight * shatterDpr);
+      shatterCtx.setTransform(shatterDpr, 0, 0, shatterDpr, 0, 0);
+      crashShatterState.width = cssWidth;
+      crashShatterState.height = cssHeight;
+    }
+
+    syncUltra3DMode(cssWidth, cssHeight);
+  }
+
+  function clearBrokenScreenAnimation() {
+    if (crashRevealTimeoutId) {
+      clearTimeout(crashRevealTimeoutId);
+      crashRevealTimeoutId = null;
+    }
+    crashShatterState.active = false;
+    crashShatterState.elapsed = 0;
+    crashShatterState.rays = [];
+    crashShatterState.rings = [];
+    crashShatterState.facets = [];
+    crashShatterState.shards = [];
+    if (shatterCtx) {
+      shatterCtx.clearRect(0, 0, crashShatterState.width + 20, crashShatterState.height + 20);
+    }
+    if (crashShatterCanvas) {
+      crashShatterCanvas.classList.add('hidden');
+      crashShatterCanvas.classList.remove('crash-flash-pop');
+    }
+    if (appContainer) {
+      appContainer.classList.remove('crash-jolting');
+    }
+    if (gameoverScreen) {
+      gameoverScreen.classList.remove('shatter-reveal');
+    }
+  }
+
+  function triggerBrokenScreenAnimation(originXNorm = 0.5, originYNorm = 0.44) {
+    if (!crashShatterCanvas || !shatterCtx) return;
+
+    const rect = appContainer ? appContainer.getBoundingClientRect() : null;
+    const w = Math.max(1, rect ? rect.width : crashShatterState.width || 400);
+    const h = Math.max(1, rect ? rect.height : crashShatterState.height || 720);
+    const shatterDpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+    crashShatterCanvas.width = Math.round(w * shatterDpr);
+    crashShatterCanvas.height = Math.round(h * shatterDpr);
+    shatterCtx.setTransform(shatterDpr, 0, 0, shatterDpr, 0, 0);
+
+    crashShatterState.width = w;
+    crashShatterState.height = h;
+    crashShatterState.originX = Math.max(0.18, Math.min(0.82, originXNorm));
+    crashShatterState.originY = Math.max(0.24, Math.min(0.68, originYNorm));
+    crashShatterState.elapsed = 0;
+    crashShatterState.active = true;
+
+    const cx = w * crashShatterState.originX;
+    const cy = h * crashShatterState.originY;
+    const maxRadius = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.08;
+
+    const rayCount = 24;
+    const rays = [];
+    for (let i = 0; i < rayCount; i += 1) {
+      const baseAngle = (i / rayCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.16;
+      const segs = 5 + Math.floor(Math.random() * 4);
+      const reach = maxRadius * (0.48 + Math.random() * 0.58);
+      const pts = [{ x: cx, y: cy }];
+      let angle = baseAngle;
+      let dist = 0;
+      for (let s = 1; s <= segs; s += 1) {
+        const nextDist = (s / segs) * reach;
+        angle += (Math.random() - 0.5) * 0.24;
+        const step = nextDist - dist;
+        const prev = pts[pts.length - 1];
+        pts.push({
+          x: prev.x + Math.cos(angle) * step,
+          y: prev.y + Math.sin(angle) * step,
+        });
+        dist = nextDist;
+      }
+
+      const branches = [];
+      if (Math.random() < 0.65 && pts.length > 3) {
+        const pivot = pts[1 + Math.floor(Math.random() * (pts.length - 2))];
+        const bAngle = baseAngle + (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.42);
+        const bLen = reach * (0.22 + Math.random() * 0.26);
+        const midX = pivot.x + Math.cos(bAngle + (Math.random() - 0.5) * 0.15) * (bLen * 0.52);
+        const midY = pivot.y + Math.sin(bAngle + (Math.random() - 0.5) * 0.15) * (bLen * 0.52);
+        const endX = midX + Math.cos(bAngle + (Math.random() - 0.5) * 0.24) * (bLen * 0.48);
+        const endY = midY + Math.sin(bAngle + (Math.random() - 0.5) * 0.24) * (bLen * 0.48);
+        branches.push([pivot, { x: midX, y: midY }, { x: endX, y: endY }]);
+      }
+
+      rays.push({
+        angle: baseAngle,
+        pts,
+        branches,
+        width: 0.9 + Math.random() * 1.4,
+      });
+    }
+    rays.sort((a, b) => a.angle - b.angle);
+    crashShatterState.rays = rays;
+
+    const ringRadii = [22, 46, 80, 124, 178, 240];
+    const rings = [];
+    const facets = [];
+    ringRadii.forEach((baseRad, ringIdx) => {
+      const arcs = [];
+      for (let i = 0; i < rays.length; i += 1) {
+        const nextIdx = (i + 1) % rays.length;
+        const rA = rays[i];
+        const rB = rays[nextIdx];
+        const jRadA = baseRad * (0.86 + Math.random() * 0.28);
+        const jRadB = baseRad * (0.86 + Math.random() * 0.28);
+        const p1 = { x: cx + Math.cos(rA.angle) * jRadA, y: cy + Math.sin(rA.angle) * jRadA };
+        const p2 = { x: cx + Math.cos(rB.angle) * jRadB, y: cy + Math.sin(rB.angle) * jRadB };
+        if (ringIdx < 4 || Math.random() < 0.72) {
+          arcs.push({ p1, p2 });
+        }
+        if (ringIdx < 3 && Math.random() < 0.55) {
+          const innerRad = ringIdx === 0 ? 5 : ringRadii[ringIdx - 1] * 0.95;
+          const p0a = { x: cx + Math.cos(rA.angle) * innerRad, y: cy + Math.sin(rA.angle) * innerRad };
+          const p0b = { x: cx + Math.cos(rB.angle) * innerRad, y: cy + Math.sin(rB.angle) * innerRad };
+          facets.push({
+            pts: [p0a, p1, p2, p0b],
+            alpha: (0.045 + Math.random() * 0.11) * (1 - ringIdx * 0.22),
+            tint: Math.random() < 0.35 ? '254, 249, 195' : '224, 242, 254',
+          });
+        }
+      }
+      rings.push({ arcs, alpha: Math.max(0.28, 0.92 - ringIdx * 0.12) });
+    });
+    crashShatterState.rings = rings;
+    crashShatterState.facets = facets;
+
+    const shards = [];
+    for (let i = 0; i < 36; i += 1) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 140 + Math.random() * 520;
+      const size = 5 + Math.random() * 14;
+      shards.push({
+        x: cx + Math.cos(ang) * (4 + Math.random() * 24),
+        y: cy + Math.sin(ang) * (4 + Math.random() * 24),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 90,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 18,
+        size,
+        skew: 0.42 + Math.random() * 0.45,
+        life: 0.7 + Math.random() * 0.45,
+        maxLife: 1.15,
+      });
+    }
+    crashShatterState.shards = shards;
+
+    crashShatterCanvas.classList.remove('hidden', 'crash-flash-pop');
+    void crashShatterCanvas.offsetWidth;
+    crashShatterCanvas.classList.add('crash-flash-pop');
+
+    if (appContainer) {
+      appContainer.classList.remove('crash-jolting');
+      void appContainer.offsetWidth;
+      appContainer.classList.add('crash-jolting');
+    }
+
+    renderBrokenScreenOverlay();
+  }
+
+  function renderBrokenScreenOverlay() {
+    if (!crashShatterState.active || !shatterCtx) return;
+    const w = crashShatterState.width;
+    const h = crashShatterState.height;
+    const cx = w * crashShatterState.originX;
+    const cy = h * crashShatterState.originY;
+    const t = crashShatterState.elapsed;
+
+    shatterCtx.clearRect(0, 0, w, h);
+
+    // Subtle dark impact vignette + cracked glass glare tint
+    const vigGrad = shatterCtx.createRadialGradient(cx, cy, 14, cx, cy, Math.max(w, h) * 0.85);
+    vigGrad.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
+    vigGrad.addColorStop(0.16, 'rgba(186, 230, 253, 0.08)');
+    vigGrad.addColorStop(0.65, 'rgba(15, 23, 42, 0.14)');
+    vigGrad.addColorStop(1, 'rgba(2, 6, 23, 0.42)');
+    shatterCtx.fillStyle = vigGrad;
+    shatterCtx.fillRect(0, 0, w, h);
+
+    // Specular frosted glass facets
+    crashShatterState.facets.forEach((facet) => {
+      shatterCtx.fillStyle = `rgba(${facet.tint}, ${facet.alpha})`;
+      shatterCtx.beginPath();
+      facet.pts.forEach((pt, idx) => {
+        if (idx === 0) shatterCtx.moveTo(pt.x, pt.y);
+        else shatterCtx.lineTo(pt.x, pt.y);
+      });
+      shatterCtx.closePath();
+      shatterCtx.fill();
+    });
+
+    // Dark refraction shadow under cracks for thick windshield depth
+    shatterCtx.save();
+    shatterCtx.translate(1.5, 1.8);
+    shatterCtx.strokeStyle = 'rgba(2, 6, 23, 0.56)';
+    shatterCtx.lineCap = 'round';
+    shatterCtx.lineJoin = 'round';
+    crashShatterState.rays.forEach((ray) => {
+      shatterCtx.lineWidth = ray.width + 0.9;
+      shatterCtx.beginPath();
+      ray.pts.forEach((pt, idx) => {
+        if (idx === 0) shatterCtx.moveTo(pt.x, pt.y);
+        else shatterCtx.lineTo(pt.x, pt.y);
+      });
+      shatterCtx.stroke();
+      ray.branches.forEach((bPts) => {
+        shatterCtx.lineWidth = Math.max(0.8, ray.width * 0.72);
+        shatterCtx.beginPath();
+        bPts.forEach((pt, idx) => {
+          if (idx === 0) shatterCtx.moveTo(pt.x, pt.y);
+          else shatterCtx.lineTo(pt.x, pt.y);
+        });
+        shatterCtx.stroke();
+      });
+    });
+    crashShatterState.rings.forEach((ring) => {
+      shatterCtx.lineWidth = 1.4;
+      shatterCtx.beginPath();
+      ring.arcs.forEach((arc) => {
+        shatterCtx.moveTo(arc.p1.x, arc.p1.y);
+        shatterCtx.lineTo(arc.p2.x, arc.p2.y);
+      });
+      shatterCtx.stroke();
+    });
+    shatterCtx.restore();
+
+    // Bright icy-white glass fractures + spiderweb stress rings
+    shatterCtx.save();
+    shatterCtx.lineCap = 'round';
+    shatterCtx.lineJoin = 'round';
+    crashShatterState.rays.forEach((ray) => {
+      shatterCtx.strokeStyle = 'rgba(241, 245, 249, 0.9)';
+      shatterCtx.lineWidth = ray.width;
+      shatterCtx.beginPath();
+      ray.pts.forEach((pt, idx) => {
+        if (idx === 0) shatterCtx.moveTo(pt.x, pt.y);
+        else shatterCtx.lineTo(pt.x, pt.y);
+      });
+      shatterCtx.stroke();
+
+      ray.branches.forEach((bPts) => {
+        shatterCtx.strokeStyle = 'rgba(226, 232, 240, 0.76)';
+        shatterCtx.lineWidth = Math.max(0.7, ray.width * 0.65);
+        shatterCtx.beginPath();
+        bPts.forEach((pt, idx) => {
+          if (idx === 0) shatterCtx.moveTo(pt.x, pt.y);
+          else shatterCtx.lineTo(pt.x, pt.y);
+        });
+        shatterCtx.stroke();
+      });
+    });
+
+    crashShatterState.rings.forEach((ring) => {
+      shatterCtx.strokeStyle = `rgba(248, 250, 252, ${ring.alpha})`;
+      shatterCtx.lineWidth = 1.15;
+      shatterCtx.beginPath();
+      ring.arcs.forEach((arc) => {
+        shatterCtx.moveTo(arc.p1.x, arc.p1.y);
+        shatterCtx.lineTo(arc.p2.x, arc.p2.y);
+      });
+      shatterCtx.stroke();
+    });
+
+    // Crushed starburst impact core
+    shatterCtx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+    shatterCtx.beginPath();
+    shatterCtx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+    shatterCtx.fill();
+    shatterCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    shatterCtx.beginPath();
+    shatterCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+    shatterCtx.fill();
+
+    // Dynamic bursting translucent glass splinters during first ~1.1s
+    crashShatterState.shards.forEach((shard) => {
+      if (shard.life <= 0) return;
+      const alpha = Math.max(0, Math.min(0.88, shard.life * 1.2));
+      shatterCtx.save();
+      shatterCtx.translate(shard.x, shard.y);
+      shatterCtx.rotate(shard.rot);
+      shatterCtx.fillStyle = `rgba(224, 242, 254, ${alpha * 0.75})`;
+      shatterCtx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+      shatterCtx.lineWidth = 1;
+      shatterCtx.beginPath();
+      shatterCtx.moveTo(-shard.size * 0.6, -shard.size * 0.35);
+      shatterCtx.lineTo(shard.size * 0.75, 0);
+      shatterCtx.lineTo(-shard.size * 0.25, shard.size * shard.skew);
+      shatterCtx.closePath();
+      shatterCtx.fill();
+      shatterCtx.stroke();
+      shatterCtx.restore();
+    });
+
+    // Brief white impact flash in first 140ms
+    if (t < 0.14) {
+      const flashAlpha = (1 - t / 0.14) * 0.38;
+      shatterCtx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+      shatterCtx.fillRect(0, 0, w, h);
+    }
+    shatterCtx.restore();
   }
 
   window.addEventListener('resize', resizeCanvas);
@@ -1525,7 +2172,7 @@
   }
 
   function getHandlebarBaseX() {
-    return 200 + (currentLane - 1) * PERSPECTIVE.HANDLEBAR_SWAY;
+    return projectPoint(currentLane, 0.96).x;
   }
 
   /**
@@ -1682,10 +2329,147 @@
     el.addEventListener('pointerleave', release);
   }
 
+  function isLaneClearForVehicle(targetLaneIdx, worldZ, ignoreEntity, bandMeters = 18) {
+    if (targetLaneIdx < 0 || targetLaneIdx > 2) return false;
+    for (let i = 0; i < entities.length; i += 1) {
+      const other = entities[i];
+      if (other === ignoreEntity) continue;
+      if (ENTITY_CONFIG[other.type].kind !== 'hazard') continue;
+      const otherLane = Math.round(
+        typeof other.visualLane === 'number' ? other.visualLane : other.lane
+      );
+      if (other.lane === targetLaneIdx || otherLane === targetLaneIdx) {
+        if (Math.abs(other.worldZ - worldZ) < bandMeters) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function getOccupiedOtherLanesSet(laneIdx, worldZ, ignoreEntity, bandMeters = 16) {
+    const occupied = new Set();
+    for (let i = 0; i < entities.length; i += 1) {
+      const other = entities[i];
+      if (other === ignoreEntity) continue;
+      if (ENTITY_CONFIG[other.type].kind !== 'hazard') continue;
+      if (Math.abs(other.worldZ - worldZ) < bandMeters) {
+        const otherLane = Math.round(
+          typeof other.visualLane === 'number' ? other.visualLane : other.lane
+        );
+        if (other.lane !== laneIdx) occupied.add(other.lane);
+        if (otherLane !== laneIdx) occupied.add(otherLane);
+      }
+    }
+    return occupied;
+  }
+
+  function beginVehicleLaneChange(entity, nextLane, leadSeconds = 0.72, isHornYield = false) {
+    if (!entity || ENTITY_CONFIG[entity.type].speedKmh <= 0) return false;
+    if (typeof entity.pendingLane === 'number' || nextLane === entity.lane) return false;
+    if (nextLane < 0 || nextLane > 2) return false;
+    if (typeof entity.visualLane !== 'number') {
+      entity.visualLane = entity.lane;
+    }
+    // Never cut across into the player's lane at high speed when close
+    const distAhead = entity.worldZ - playerZ;
+    if (!isHornYield && distAhead > -2 && distAhead < 28 && Math.abs(nextLane - targetLane) < 0.75) {
+      return false;
+    }
+    entity.pendingLane = nextLane;
+    entity.signalDir = nextLane < entity.lane ? -1 : 1;
+    entity.signalTimer = Math.max(0.32, leadSeconds);
+    entity.yielding = isHornYield;
+    return true;
+  }
+
+  function tryYieldVehicleLane(entity, isHornYield = false) {
+    if (!entity || ENTITY_CONFIG[entity.type].speedKmh <= 0) return false;
+    if (typeof entity.pendingLane === 'number' && !isHornYield) return true;
+    const distAhead = entity.worldZ - playerZ;
+    const candidates = [entity.lane - 1, entity.lane + 1].filter(
+      (laneIdx) =>
+        isLaneClearForVehicle(laneIdx, entity.worldZ, entity, 18) &&
+        getOccupiedOtherLanesSet(laneIdx, entity.worldZ, entity, 17).size < 2 &&
+        (isHornYield || distAhead >= 28 || Math.abs(laneIdx - targetLane) >= 0.75)
+    );
+    if (candidates.length === 0) return false;
+
+    // Prefer moving away from the player's current lane
+    candidates.sort((a, b) => Math.abs(b - currentLane) - Math.abs(a - currentLane));
+    const nextLane = candidates[0];
+    // Flash turn signal before shifting lanes (0.36s when clearing for horn, 0.72s otherwise)
+    return beginVehicleLaneChange(entity, nextLane, isHornYield ? 0.36 : 0.72, isHornYield);
+  }
+
+  function clearTrafficAheadWithHorn(showPopup) {
+    if (currentState !== GAME_STATE.PLAYING) return;
+    let clearedCount = 0;
+    for (let i = 0; i < entities.length; i += 1) {
+      const entity = entities[i];
+      const cfg = ENTITY_CONFIG[entity.type];
+      if (cfg.speedKmh <= 0) continue;
+      const distAhead = entity.worldZ - playerZ;
+      const entityLane = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
+      if (distAhead > 2 && distAhead < 78 && Math.abs(entityLane - currentLane) < 0.85) {
+        if (tryYieldVehicleLane(entity, true)) {
+          clearedCount += 1;
+        }
+      }
+    }
+    if (showPopup) {
+      addPopup(
+        clearedCount > 0 ? 'HORN! LANE CLEAR!' : 'HOOOORN!',
+        getHandlebarBaseX(),
+        getBottomY() - 165,
+        '#fde047'
+      );
+    }
+  }
+
+  function startHorn() {
+    if (currentState !== GAME_STATE.PLAYING) return;
+    sound.unlock();
+    const firstPress = !hornHeld;
+    hornHeld = true;
+    if (btnHornEl) btnHornEl.classList.add('pressed');
+    sound.startContinuousHorn();
+    if (firstPress) {
+      hornYieldTimer = 0.24;
+      clearTrafficAheadWithHorn(true);
+    }
+  }
+
+  function stopHorn() {
+    hornHeld = false;
+    hornYieldTimer = 0;
+    if (btnHornEl) btnHornEl.classList.remove('pressed');
+    sound.stopContinuousHorn();
+  }
+
+  function triggerHorn() {
+    startHorn();
+  }
+
   bindThumbPedal(pedalBrakeEl, 'brake');
   bindThumbPedal(pedalGasEl, 'gas');
   bindSteerButton(btnSteerLeft, -1);
   bindSteerButton(btnSteerRight, 1);
+  if (btnHornEl) {
+    const pressHorn = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      startHorn();
+    };
+    const releaseHorn = (e) => {
+      if (e) e.stopPropagation();
+      stopHorn();
+    };
+    btnHornEl.addEventListener('pointerdown', pressHorn);
+    btnHornEl.addEventListener('pointerup', releaseHorn);
+    btnHornEl.addEventListener('pointercancel', releaseHorn);
+    btnHornEl.addEventListener('pointerleave', releaseHorn);
+  }
 
   function extractRollAngle(event) {
     const angle =
@@ -1773,18 +2557,11 @@
     }
 
     const relTilt = (roll - tiltBaselineRoll) * Math.max(0.6, userSettings.sensitivity);
-    let desiredLane = targetLane;
-    if (relTilt <= -7.5) {
-      desiredLane = 0;
-    } else if (relTilt >= 7.5) {
-      desiredLane = 2;
-    } else if (relTilt >= -4.2 && relTilt <= 4.2) {
-      desiredLane = 1;
-    }
-
-    if (desiredLane !== targetLane) {
-      steerBy(desiredLane - targetLane, true);
-    }
+    const deadzone = 1.8;
+    const adjustedTilt =
+      Math.abs(relTilt) <= deadzone ? 0 : relTilt - Math.sign(relTilt) * deadzone;
+    const continuousLane = Math.max(0, Math.min(2, 1 + adjustedTilt / 16));
+    targetLane = continuousLane;
   }
 
   window.addEventListener('deviceorientation', handleDeviceOrientation);
@@ -1885,6 +2662,27 @@
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
+  function getPauseMenuButtons() {
+    return [btnResume, btnPauseSettings, btnPauseRestart, btnPauseHome].filter(Boolean);
+  }
+
+  function setPauseMenuFocus(nextIdx) {
+    const buttons = getPauseMenuButtons();
+    if (buttons.length === 0) return;
+    pauseFocusIndex = ((nextIdx % buttons.length) + buttons.length) % buttons.length;
+    buttons.forEach((btn, idx) => {
+      const focused = idx === pauseFocusIndex;
+      btn.classList.toggle('kb-focus', focused);
+      if (focused) {
+        try {
+          btn.focus({ preventScroll: true });
+        } catch {
+          // Ignore focus failures
+        }
+      }
+    });
+  }
+
   window.addEventListener('keydown', (event) => {
     sound.unlock();
 
@@ -1899,30 +2697,60 @@
       !leaderboardModal.classList.contains('hidden') ||
       (accountModal && !accountModal.classList.contains('hidden')) ||
       (settingsModal && !settingsModal.classList.contains('hidden')) ||
+      (garageModal && !garageModal.classList.contains('hidden')) ||
       (aboutModal && !aboutModal.classList.contains('hidden'))
     ) {
       if (event.code === 'Escape') {
+        event.preventDefault();
         closeLeaderboard();
         closeAccountModal();
         closeSettings();
+        if (garageModal) garageModal.classList.add('hidden');
         closeAbout();
       }
       return;
     }
 
     if (currentState === GAME_STATE.PAUSED) {
-      if (event.repeat) return;
-      if (event.code === 'Space' || event.code === 'Escape' || event.code === 'KeyP') {
+      const buttons = getPauseMenuButtons();
+      if (event.code === 'Escape' || event.code === 'KeyP') {
+        if (event.repeat) return;
         event.preventDefault();
         resumeGame();
+        return;
+      }
+      if (event.code === 'ArrowUp' || event.code === 'KeyW' || event.code === 'ArrowLeft') {
+        event.preventDefault();
+        setPauseMenuFocus(pauseFocusIndex - 1);
+        return;
+      }
+      if (event.code === 'ArrowDown' || event.code === 'KeyS' || event.code === 'ArrowRight') {
+        event.preventDefault();
+        setPauseMenuFocus(pauseFocusIndex + 1);
+        return;
+      }
+      if (event.code === 'Tab') {
+        event.preventDefault();
+        setPauseMenuFocus(pauseFocusIndex + (event.shiftKey ? -1 : 1));
+        return;
+      }
+      if ((event.code === 'Enter' || event.code === 'Space') && !event.repeat) {
+        event.preventDefault();
+        const activeBtn = buttons[pauseFocusIndex] || buttons[0];
+        if (activeBtn) activeBtn.click();
       }
       return;
     }
 
     if (currentState === GAME_STATE.PLAYING) {
-      if ((event.code === 'Space' || event.code === 'KeyP' || event.code === 'Escape') && !event.repeat) {
+      if ((event.code === 'Escape' || event.code === 'KeyP') && !event.repeat) {
         event.preventDefault();
         pauseGame(true);
+        return;
+      }
+      if (event.code === 'Space' || event.code === 'KeyH' || event.code === 'KeyE') {
+        event.preventDefault();
+        if (!event.repeat) startHorn();
         return;
       }
       if (event.code === 'ArrowUp' || event.code === 'KeyW') {
@@ -1958,10 +2786,13 @@
       keysHeld.throttle = false;
     } else if (event.code === 'ArrowDown' || event.code === 'KeyS') {
       keysHeld.brake = false;
+    } else if (event.code === 'Space' || event.code === 'KeyH' || event.code === 'KeyE') {
+      stopHorn();
     }
   });
 
   window.addEventListener('blur', () => {
+    stopHorn();
     keysHeld.throttle = false;
     keysHeld.brake = false;
     pedalsHeld.gas = false;
@@ -2006,23 +2837,56 @@
     }
   }
 
+  const STATIONARY_HAZARDS = ['barrier', 'timber_log'];
+  const MOVING_HAZARDS = ['yellow_taxi', 'timber_truck', 'clando_van', 'rival_moto'];
+
+  function pickCollectibleType() {
+    const r = Math.random();
+    if (r < 0.72) return 'coin';
+    if (r < 0.86) return 'shield';
+    return 'magnet';
+  }
+
   function spawnWave(spawnWorldZ) {
     waveCount += 1;
 
-    // Check existing hazards near the spawn band so all 3 lanes can never align within 20m
+    // Check existing hazards near the spawn band so all 3 lanes can never align within 22m
     const nearbyHazards = entities.filter(
       (e) =>
         ENTITY_CONFIG[e.type].kind === 'hazard' &&
-        e.worldZ >= spawnWorldZ - 20 &&
-        e.worldZ <= spawnWorldZ + 22
+        e.worldZ >= spawnWorldZ - 22 &&
+        e.worldZ <= spawnWorldZ + 24
     );
     const busyLanes = new Set(nearbyHazards.map((h) => h.lane));
+
+    // Predict whether any upstream moving vehicle could reach this band at player intersection time
+    const upstreamPredictedLanes = new Set();
+    const distToWave = Math.max(20, spawnWorldZ - playerZ);
+    const tFast = distToWave / 36;
+    const tSlow = distToWave / 16;
+    entities.forEach((e) => {
+      const cfg = ENTITY_CONFIG[e.type];
+      if (!cfg || !cfg.isVehicle || e.worldZ >= spawnWorldZ) return;
+      const vMps = cfg.speedKmh * WORLD_SPACE.KMH_TO_MPS;
+      const zMin = e.worldZ + vMps * tFast;
+      const zMax = e.worldZ + vMps * tSlow;
+      if (zMax >= spawnWorldZ - 20 && zMin <= spawnWorldZ + 22) {
+        upstreamPredictedLanes.add(e.lane);
+      }
+    });
 
     let openLane = lastOpenLane;
     const candidateOpen = [lastOpenLane];
     if (lastOpenLane > 0) candidateOpen.push(lastOpenLane - 1);
     if (lastOpenLane < 2) candidateOpen.push(lastOpenLane + 1);
-    const freeCandidates = candidateOpen.filter((lane) => !busyLanes.has(lane));
+    const preferredOpen = candidateOpen.filter(
+      (lane) => !busyLanes.has(lane) && !upstreamPredictedLanes.has(lane)
+    );
+    const freeCandidates =
+      preferredOpen.length > 0
+        ? preferredOpen
+        : candidateOpen.filter((lane) => !busyLanes.has(lane));
+
     if (freeCandidates.length > 0) {
       openLane = freeCandidates[Math.floor(Math.random() * freeCandidates.length)];
     } else {
@@ -2036,14 +2900,34 @@
     const availableBlockLanes = [0, 1, 2].filter(
       (lane) => lane !== openLane && !busyLanes.has(lane)
     );
-    const blockTwoLanes = Math.random() < Math.min(0.68, 0.38 + waveCount * 0.015);
-    const lanesToBlock =
-      blockTwoLanes || availableBlockLanes.length <= 1
+    const wantsTwo = Math.random() < Math.min(0.65, 0.36 + waveCount * 0.015);
+    let lanesToBlock =
+      wantsTwo || availableBlockLanes.length <= 1
         ? availableBlockLanes
         : [availableBlockLanes[Math.floor(Math.random() * availableBlockLanes.length)]];
 
+    // Reserve at least 1 unobstructed corridor if upstream vehicles may cross this wave band
+    const reservedCount = busyLanes.size + upstreamPredictedLanes.size;
+    if (reservedCount >= 2 && lanesToBlock.length > 1) {
+      lanesToBlock = [lanesToBlock[0]];
+    } else if (busyLanes.size + lanesToBlock.length >= 3) {
+      lanesToBlock = lanesToBlock.slice(0, Math.max(0, 2 - busyLanes.size));
+    }
+
+    let stationaryInBand = nearbyHazards.filter((h) => !ENTITY_CONFIG[h.type].isVehicle).length;
+
     lanesToBlock.forEach((lane) => {
-      const type = HAZARD_TYPES[Math.floor(Math.random() * HAZARD_TYPES.length)];
+      const allowStationary = stationaryInBand === 0 || upstreamPredictedLanes.size === 0;
+      let pool = allowStationary ? HAZARD_TYPES : MOVING_HAZARDS;
+      // Never stack 2 stationary barriers if any moving vehicle could converge on openLane
+      if (stationaryInBand >= 1 && upstreamPredictedLanes.has(openLane)) {
+        return;
+      }
+      const type = pool[Math.floor(Math.random() * pool.length)];
+      if (!ENTITY_CONFIG[type].isVehicle) {
+        stationaryInBand += 1;
+      }
+
       const sameLaneAhead = entities.some(
         (e) =>
           ENTITY_CONFIG[e.type].kind === 'hazard' &&
@@ -2067,18 +2951,32 @@
       });
     });
 
-    if (Math.random() < 0.55) {
-      const colType = COLLECTIBLE_TYPES[Math.floor(Math.random() * COLLECTIBLE_TYPES.length)];
+    if (Math.random() < 0.65) {
+      const colType = pickCollectibleType();
       const colLane = openLane;
       const colWorldZ = spawnWorldZ + 2;
-      entities.push({
-        type: colType,
-        lane: colLane,
-        worldZ: colWorldZ,
-        lockedWorldZ: colWorldZ,
-        z: worldZToNormalizedZ(colWorldZ),
-        collected: false,
-      });
+      if (colType === 'coin' && Math.random() < 0.42) {
+        for (let k = 0; k < 3; k += 1) {
+          const cz = colWorldZ + k * 7.5;
+          entities.push({
+            type: 'coin',
+            lane: colLane,
+            worldZ: cz,
+            lockedWorldZ: cz,
+            z: worldZToNormalizedZ(cz),
+            collected: false,
+          });
+        }
+      } else {
+        entities.push({
+          type: colType,
+          lane: colLane,
+          worldZ: colWorldZ,
+          lockedWorldZ: colWorldZ,
+          z: worldZToNormalizedZ(colWorldZ),
+          collected: false,
+        });
+      }
     }
   }
 
@@ -2125,15 +3023,86 @@
 
   function applyDriveModeToHud() {
     const isManual = userSettings.driveMode === 'manual';
+    const isLeftHanded = userSettings.controlHandedness === 'left';
+    const tiltOn = Boolean(userSettings.tiltSteering);
+    if (hudPedalsEl) {
+      hudPedalsEl.classList.toggle('left-handed', isLeftHanded);
+    }
     if (pedalGasEl) {
       pedalGasEl.classList.toggle('hidden', !isManual);
     }
-    if (hudHintPillEl) {
-      const tiltHint = userSettings.tiltSteering ? 'Tilt Phone, ' : '';
-      hudHintPillEl.textContent = isManual
-        ? `${tiltHint}</> Arrows + GAS/BRAKE simultaneously • Space / Pause`
-        : `${tiltHint}</> Arrows or Swipe to Steer • Space / Pause`;
+    if (hudSteerClusterEl) {
+      hudSteerClusterEl.classList.toggle('hidden', tiltOn);
     }
+    if (hudHintPillEl) {
+      const steerText = tiltOn ? 'Tilt Phone Smoothly' : '</> Arrows or Swipe';
+      const sideText = isLeftHanded ? 'Pedals L / Arrows R' : 'Arrows L / Pedals R';
+      hudHintPillEl.textContent = isManual
+        ? `${steerText} • ${sideText} • SPACE Horn • ESC Pause`
+        : `${steerText} to Steer • SPACE Horn • ESC Pause`;
+    }
+  }
+
+  function syncCoinDisplays() {
+    if (homeCoinBankEl) {
+      homeCoinBankEl.textContent = savedCoinBank.toLocaleString();
+    }
+    if (garageCoinBalanceEl) {
+      garageCoinBalanceEl.textContent = `${savedCoinBank.toLocaleString()} COINS`;
+    }
+    if (hudCoinsEl) {
+      hudCoinsEl.textContent = `${savedCoinBank.toLocaleString()}`;
+    }
+  }
+
+  function renderPowerupHud() {
+    if (!hudPowerupsEl) return;
+    const activeItems = [];
+    if (fuelBoostTimer > 0) {
+      activeItems.push({
+        cls: 'nitro',
+        icon: 'icon-fuel',
+        label: 'NITRO',
+        sec: fuelBoostTimer,
+        max: POWERUPS.FUEL_DURATION,
+      });
+    }
+    if (shieldTimer > 0) {
+      activeItems.push({
+        cls: 'shield',
+        icon: 'icon-shield',
+        label: 'SHIELD',
+        sec: shieldTimer,
+        max: POWERUPS.SHIELD_DURATION,
+      });
+    }
+    if (magnetTimer > 0) {
+      activeItems.push({
+        cls: 'magnet',
+        icon: 'icon-magnet',
+        label: 'MAGNET',
+        sec: magnetTimer,
+        max: POWERUPS.MAGNET_DURATION,
+      });
+    }
+
+    if (activeItems.length === 0) {
+      hudPowerupsEl.classList.add('hidden');
+      if (hudPowerupsEl.innerHTML !== '') hudPowerupsEl.innerHTML = '';
+      return;
+    }
+
+    hudPowerupsEl.classList.remove('hidden');
+    hudPowerupsEl.innerHTML = activeItems
+      .map((item) => {
+        const pct = Math.max(0, Math.min(100, (item.sec / item.max) * 100));
+        return `<div class="powerup-pill ${item.cls}">
+          <svg class="game-svg-icon icon-sm" aria-hidden="true"><use href="#${item.icon}"></use></svg>
+          <span class="powerup-timer">${item.label} ${item.sec.toFixed(1)}s</span>
+          <div class="powerup-bar-track"><div class="powerup-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        </div>`;
+      })
+      .join('');
   }
 
   function syncSoundButtonsUi() {
@@ -2154,12 +3123,22 @@
 
   function applySettingsUi() {
     const isManual = userSettings.driveMode === 'manual';
+    const isLeftHanded = userSettings.controlHandedness === 'left';
     if (btnModeAuto) btnModeAuto.classList.toggle('active', !isManual);
     if (btnModeManual) btnModeManual.classList.toggle('active', isManual);
     if (driveModeDesc) {
+      const arrowSide = isLeftHanded ? 'right' : 'left';
+      const pedalSide = isLeftHanded ? 'left' : 'right';
       driveModeDesc.textContent = isManual
-        ? 'Manual controls active: hold GAS/BRAKE on the right while steering with Tilt or </> arrows on the left.'
-        : 'Bike accelerates automatically; steer with Tilt, </> arrows or swipe, and hold Brake to slow down.';
+        ? `Manual car pedals active: hold GAS/BRAKE on the ${pedalSide} while steering with Tilt or </> arrows on the ${arrowSide}.`
+        : `Bike accelerates automatically; steer with Tilt or </> arrows (${arrowSide}) and hold BRAKE car pedal (${pedalSide}).`;
+    }
+    if (btnHandRight) btnHandRight.classList.toggle('active', !isLeftHanded);
+    if (btnHandLeft) btnHandLeft.classList.toggle('active', isLeftHanded);
+    if (handLayoutDesc) {
+      handLayoutDesc.textContent = isLeftHanded
+        ? 'Left-Handed layout: Car GAS/BRAKE Pedals & Horn on the Left, < > steering arrows on the Right.'
+        : 'Right-Handed layout: < > steering arrows on the Left, Car GAS/BRAKE Pedals & Horn on the Right.';
     }
     qualityButtons.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.quality === userSettings.graphicsQuality);
@@ -2169,8 +3148,8 @@
         GRAPHICS_DESCRIPTIONS[userSettings.graphicsQuality] || GRAPHICS_DESCRIPTIONS.ultra;
     }
     if (hudQualityBadgeEl) {
-      const labels = { low: 'LOW 2D', normal: 'NORMAL', high: 'HIGH 3D', ultra: 'ULTRA HD+' };
-      hudQualityBadgeEl.textContent = labels[userSettings.graphicsQuality] || 'ULTRA HD+';
+      const labels = { low: 'LOW 3D', normal: 'MED 720p+', high: 'HIGH 1080p', ultra: 'ULTRA REAL' };
+      hudQualityBadgeEl.textContent = labels[userSettings.graphicsQuality] || 'ULTRA REAL';
     }
     const tiltOn = Boolean(userSettings.tiltSteering);
     if (btnHudTilt) {
@@ -2205,14 +3184,9 @@
     if (sensitivityValueEl) {
       sensitivityValueEl.textContent = `${userSettings.sensitivity.toFixed(1)}x`;
     }
-    if (inputAdsensePub && document.activeElement !== inputAdsensePub) {
-      inputAdsensePub.value = userSettings.adsensePublisherId || '';
-    }
-    if (adsenseStatusBadge) {
-      adsenseStatusBadge.textContent = userSettings.adsensePublisherId ? 'Connected' : 'Not Linked';
-    }
     syncSoundButtonsUi();
     applyDriveModeToHud();
+    syncCoinDisplays();
   }
 
   function openSettings(source = 'home') {
@@ -2220,6 +3194,9 @@
     if (source === 'hud' && currentState === GAME_STATE.PLAYING) {
       pauseGame(false);
       settingsSource = 'pause';
+    }
+    if (source === 'pause' && pauseModal) {
+      pauseModal.classList.add('hidden');
     }
     applySettingsUi();
     if (settingsModal) settingsModal.classList.remove('hidden');
@@ -2229,6 +3206,7 @@
     if (settingsModal) settingsModal.classList.add('hidden');
     if (settingsSource === 'pause' && currentState === GAME_STATE.PAUSED && pauseModal) {
       pauseModal.classList.remove('hidden');
+      setPauseMenuFocus(pauseFocusIndex);
     }
   }
 
@@ -2259,13 +3237,21 @@
     const gear = getGearForSpeed(roundedKmh);
 
     hudScoreEl.textContent = `${roundedMeters} m`;
-    hudBestEl.textContent = `${displayBest} m`;
-    hudBonusEl.textContent = `+${bonusMetersTotal}`;
-    hudSpeedEl.textContent = `${roundedKmh} km/h`;
+    if (hudBestEl) {
+      hudBestEl.textContent = `${displayBest} m`;
+    }
+    if (hudCoinsEl) {
+      hudCoinsEl.textContent = `${savedCoinBank.toLocaleString()}`;
+    }
+    if (hudSpeedEl) {
+      hudSpeedEl.textContent = `${roundedKmh} km/h`;
+    }
     if (hudGearBadgeEl) {
       hudGearBadgeEl.textContent = `G${gear}`;
     }
-    hudFpsEl.textContent = `${displayedFps} FPS`;
+    if (hudFpsEl) {
+      hudFpsEl.textContent = `${displayedFps} FPS`;
+    }
 
     if (comboTimer > 0 && comboChain > 0) {
       hudComboBadgeEl.classList.remove('hidden');
@@ -2277,12 +3263,14 @@
     } else {
       hudComboBadgeEl.classList.add('hidden');
     }
+    renderPowerupHud();
   }
 
   function showScreen(targetState) {
     currentState = targetState;
     startScreen.classList.toggle('hidden', targetState !== GAME_STATE.START);
     if (targetState === GAME_STATE.START) {
+      syncCoinDisplays();
       triggerTitleBonkAnimation();
     }
     hudScreen.classList.toggle(
@@ -2298,6 +3286,10 @@
   function pauseGame(showModalUi = true) {
     if (currentState !== GAME_STATE.PLAYING) return;
     currentState = GAME_STATE.PAUSED;
+    stopHorn();
+    if (playerProfile && playerProfile.accountType === 'registered') {
+      leaderboardService.syncAccountCoins(playerProfile, savedCoinBank);
+    }
     sound.updateEngine(0, false);
     keysHeld.throttle = false;
     keysHeld.brake = false;
@@ -2309,18 +3301,26 @@
     if (pauseDistanceEl) pauseDistanceEl.textContent = `${Math.floor(distanceMeters)} m`;
     if (pauseBestEl) pauseBestEl.textContent = `${Math.max(bestMeters, Math.floor(distanceMeters))} m`;
     if (pauseComboEl) pauseComboEl.textContent = `x${Math.max(1, comboMultiplier || 1)}`;
-    if (pauseModal) pauseModal.classList.toggle('hidden', !showModalUi);
+    if (pauseModal) {
+      pauseModal.classList.toggle('hidden', !showModalUi);
+      if (showModalUi) {
+        setPauseMenuFocus(0);
+      }
+    }
   }
 
   function resumeGame() {
     if (currentState !== GAME_STATE.PAUSED) return;
     if (pauseModal) pauseModal.classList.add('hidden');
+    getPauseMenuButtons().forEach((b) => b.classList.remove('kb-focus'));
     lastTimestamp = 0;
     showScreen(GAME_STATE.PLAYING);
     updateHudDisplay();
   }
 
   function returnToHomeScreen() {
+    clearBrokenScreenAnimation();
+    stopHorn();
     sound.updateEngine(0, false);
     keysHeld.throttle = false;
     keysHeld.brake = false;
@@ -2328,6 +3328,9 @@
     pedalsHeld.brake = false;
     if (pedalBrakeEl) pedalBrakeEl.classList.remove('pressed');
     if (pedalGasEl) pedalGasEl.classList.remove('pressed');
+    fuelBoostTimer = 0;
+    shieldTimer = 0;
+    magnetTimer = 0;
     celebrationTimer = 0;
     celebrationParticles = [];
     crashFlash = 0;
@@ -2342,9 +3345,14 @@
     targetBestLineMeters = bestMeters;
     closeSettings();
     closeAbout();
+    if (garageModal) garageModal.classList.add('hidden');
+    if (window.BendskinUltra3D && typeof window.BendskinUltra3D.stopGaragePreview === 'function') {
+      window.BendskinUltra3D.stopGaragePreview();
+    }
     closeLeaderboard();
     closeAccountModal();
     updateHomeAccountUi();
+    syncCoinDisplays();
     showScreen(GAME_STATE.START);
   }
 
@@ -2371,6 +3379,7 @@
   }
 
   function startRun() {
+    clearBrokenScreenAnimation();
     sound.unlock();
     requestTiltPermission();
     recenterTiltBaseline();
@@ -2378,6 +3387,11 @@
     playerZ = 0;
     distanceMeters = 0;
     bonusMetersTotal = 0;
+    runCoins = 0;
+    fuelBoostTimer = 0;
+    shieldTimer = 0;
+    magnetTimer = 0;
+    stopHorn();
     speedKmh =
       userSettings.driveMode === 'manual'
         ? SPEED_CURVE.MANUAL_LAUNCH_KMH
@@ -2449,6 +3463,7 @@
 
     applyDriveModeToHud();
     leaderboardModal.classList.add('hidden');
+    if (garageModal) garageModal.classList.add('hidden');
     closeAccountModal();
     closeSettings();
     closeAbout();
@@ -2506,7 +3521,6 @@
   }
 
   function updateHomeAccountUi() {
-    if (!homeAccountBar) return;
     const isRegistered = playerProfile && playerProfile.accountType === 'registered';
     const isConfigured = Boolean(playerProfile && playerProfile.configured);
     if (homeAccountBadge) {
@@ -2631,6 +3645,51 @@
     showAccountStatus('', false);
   }
 
+  function activateAccountSession(nextProfile, { serverBest = null, serverCoins = null, isFreshAccount = false } = {}) {
+    const prevPid = playerProfile && playerProfile.playerId;
+    if (prevPid) {
+      saveCoinBank(savedCoinBank, prevPid);
+      saveBestScore(bestMeters, prevPid);
+    }
+
+    playerProfile = nextProfile;
+    leaderboardService.saveProfile(playerProfile);
+    if (playerProfile.accountType !== 'registered' && playerProfile.playerId) {
+      try {
+        localStorage.setItem(STORAGE_GUEST_ID_KEY, playerProfile.playerId);
+      } catch {
+        // Ignore storage error
+      }
+    }
+
+    const nextPid = playerProfile.playerId;
+    if (isFreshAccount) {
+      savedCoinBank = 0;
+      bestMeters = 0;
+      runCoins = 0;
+    } else {
+      const localCoins = loadCoinBank(nextPid);
+      const cloudCoins = typeof serverCoins === 'number' && Number.isFinite(serverCoins)
+        ? Math.max(0, Math.floor(serverCoins))
+        : 0;
+      savedCoinBank = Math.max(localCoins, cloudCoins);
+
+      const localBest = loadBestScore(nextPid);
+      const cloudBest = typeof serverBest === 'number' && Number.isFinite(serverBest)
+        ? Math.max(0, Math.floor(serverBest))
+        : 0;
+      bestMeters = Math.max(localBest, cloudBest);
+      runCoins = 0;
+    }
+
+    saveCoinBank(savedCoinBank, nextPid);
+    saveBestScore(bestMeters, nextPid);
+    targetBestLineMeters = bestMeters;
+    syncCoinDisplays();
+    updateHudDisplay();
+    updateHomeAccountUi();
+  }
+
   async function handleAccountSubmit() {
     if (!btnAccountSubmit) return;
     const rawUsername = accountUsername ? accountUsername.value.trim() : '';
@@ -2643,6 +3702,7 @@
         showAccountStatus(locCheck.reason, true);
         return;
       }
+      const guestPid = getOrCreateGuestPlayerId();
       let guestName = '';
       if (rawUsername) {
         const nickCheck = leaderboardService.sanitizeAndValidateNickname(rawUsername);
@@ -2652,15 +3712,19 @@
         }
         guestName = nickCheck.nickname;
       } else {
-        const suffix = (playerProfile.playerId || 'R237').slice(-4).toUpperCase();
+        const suffix = (guestPid || 'R237').slice(-4).toUpperCase();
         guestName = `Guest_${suffix}`;
       }
-      playerProfile.nickname = guestName;
-      playerProfile.city = locCheck.location;
-      playerProfile.accountType = 'guest';
-      playerProfile.configured = true;
-      leaderboardService.saveProfile(playerProfile);
-      updateHomeAccountUi();
+      activateAccountSession(
+        {
+          playerId: guestPid,
+          nickname: guestName,
+          city: locCheck.location,
+          accountType: 'guest',
+          configured: true,
+        },
+        { isFreshAccount: false }
+      );
       const shouldStart = pendingStartAfterAuth;
       closeAccountModal(true);
       if (shouldStart) {
@@ -2679,8 +3743,8 @@
         username: rawUsername,
         password: rawPassword,
         location: rawLocation,
-        playerId: playerProfile.playerId,
-        highScore: bestMeters,
+        playerId: leaderboardService.generatePlayerId(),
+        highScore: 0,
       });
     } else {
       outcome = await leaderboardService.loginAccount({
@@ -2697,20 +3761,20 @@
       return;
     }
 
-    playerProfile = {
-      playerId: outcome.profile.playerId,
-      nickname: outcome.profile.nickname,
-      city: outcome.profile.city,
-      accountType: 'registered',
-      configured: true,
-    };
-    leaderboardService.saveProfile(playerProfile);
-    if (typeof outcome.highScore === 'number' && outcome.highScore > bestMeters) {
-      bestMeters = outcome.highScore;
-      saveBestScore(bestMeters);
-      updateHudDisplay();
-    }
-    updateHomeAccountUi();
+    activateAccountSession(
+      {
+        playerId: outcome.profile.playerId,
+        nickname: outcome.profile.nickname,
+        city: outcome.profile.city,
+        accountType: 'registered',
+        configured: true,
+      },
+      {
+        serverBest: Number(outcome.highScore || 0),
+        serverCoins: Number(outcome.coins || 0),
+        isFreshAccount: activeAuthMode === 'signup',
+      }
+    );
     updateProfileStrip('Account Synced');
     const shouldStart = pendingStartAfterAuth;
     closeAccountModal(true);
@@ -2724,22 +3788,27 @@
     const locCheck = leaderboardService.sanitizeLocation(rawLocation);
     const chosenLocation = locCheck.valid ? locCheck.location : 'Douala';
     const rawUsername = accountUsername ? accountUsername.value.trim() : '';
+    const guestPid = getOrCreateGuestPlayerId();
     let guestName = '';
     if (rawUsername) {
       const nickCheck = leaderboardService.sanitizeAndValidateNickname(rawUsername);
       if (nickCheck.valid) guestName = nickCheck.nickname;
     }
     if (!guestName) {
-      const suffix = (playerProfile.playerId || 'R237').slice(-4).toUpperCase();
+      const suffix = (guestPid || 'R237').slice(-4).toUpperCase();
       guestName = `Guest_${suffix}`;
     }
 
-    playerProfile.nickname = guestName;
-    playerProfile.city = chosenLocation;
-    playerProfile.accountType = 'guest';
-    playerProfile.configured = true;
-    leaderboardService.saveProfile(playerProfile);
-    updateHomeAccountUi();
+    activateAccountSession(
+      {
+        playerId: guestPid,
+        nickname: guestName,
+        city: chosenLocation,
+        accountType: 'guest',
+        configured: true,
+      },
+      { isFreshAccount: false }
+    );
     const shouldStart = pendingStartAfterAuth;
     closeAccountModal(true);
     if (shouldStart) {
@@ -2779,17 +3848,24 @@
     return payload;
   }
 
-  function triggerGameOver(withCrashImpact) {
+  function triggerGameOver(withCrashImpact, impactXNorm = null) {
+    if (crashRevealTimeoutId) {
+      clearTimeout(crashRevealTimeoutId);
+      crashRevealTimeoutId = null;
+    }
     const finalMeters = Math.max(1, Math.floor(distanceMeters));
     const beatPrevRecord = finalMeters > bestMeters;
     if (beatPrevRecord) {
       bestMeters = finalMeters;
-      saveBestScore(bestMeters);
+      saveBestScore(bestMeters, playerProfile && playerProfile.playerId);
       if (!passedBestThisRun && !withCrashImpact) {
         triggerHighScoreCelebration();
       } else if (!passedBestThisRun && finalMeters >= 25) {
         sound.playHooYeahCelebration();
       }
+    }
+    if (playerProfile && playerProfile.accountType === 'registered') {
+      leaderboardService.syncAccountCoins(playerProfile, savedCoinBank);
     }
 
     if (withCrashImpact) {
@@ -2798,6 +3874,11 @@
       sound.playCrash();
     }
 
+    stopHorn();
+    fuelBoostTimer = 0;
+    shieldTimer = 0;
+    magnetTimer = 0;
+    renderPowerupHud();
     sound.updateEngine(0, false);
     keysHeld.throttle = false;
     keysHeld.brake = false;
@@ -2881,7 +3962,32 @@
       }
     }
 
-    showScreen(GAME_STATE.GAMEOVER);
+    if (withCrashImpact) {
+      currentState = GAME_STATE.GAMEOVER;
+      if (startScreen) startScreen.classList.add('hidden');
+      if (hudScreen) hudScreen.classList.add('hidden');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      if (gameoverScreen) {
+        gameoverScreen.classList.remove('shatter-reveal');
+        gameoverScreen.classList.add('hidden');
+      }
+      const shatterOriginX =
+        typeof impactXNorm === 'number' && Number.isFinite(impactXNorm)
+          ? impactXNorm
+          : 0.5 + (Math.random() - 0.5) * 0.14;
+      triggerBrokenScreenAnimation(shatterOriginX, 0.44);
+      crashRevealTimeoutId = window.setTimeout(() => {
+        crashRevealTimeoutId = null;
+        if (currentState !== GAME_STATE.GAMEOVER) return;
+        showScreen(GAME_STATE.GAMEOVER);
+        if (gameoverScreen) {
+          gameoverScreen.classList.add('shatter-reveal');
+        }
+      }, 430);
+    } else {
+      clearBrokenScreenAnimation();
+      showScreen(GAME_STATE.GAMEOVER);
+    }
   }
 
   function handleSaveProfile() {
@@ -3227,6 +4333,7 @@
   }
 
   function completeReviveResume() {
+    clearBrokenScreenAnimation();
     revivedThisRun = true;
     // Clear any hazards within 48m ahead so rider resumes safely
     entities = entities.filter(
@@ -3284,7 +4391,9 @@
   if (btnReviveAd) {
     btnReviveAd.addEventListener('click', handleRewardedRevive);
   }
-  btnTestGameover.addEventListener('click', () => triggerGameOver(true));
+  if (btnTestGameover) {
+    btnTestGameover.addEventListener('click', () => triggerGameOver(true));
+  }
   btnOpenLeaderboard.addEventListener('click', openLeaderboard);
   if (btnPause) {
     btnPause.addEventListener('click', () => pauseGame(true));
@@ -3319,6 +4428,81 @@
   if (btnOpenAbout) {
     btnOpenAbout.addEventListener('click', () => openAbout('about'));
   }
+  const GARAGE_BIKE_META = {
+    classic: {
+      name: 'Bendskin Classic 125',
+      specs: '125cc Street • Nimble Crimson-Gold Chassis',
+    },
+    sport: {
+      name: 'Okada Sport 250',
+      specs: '250cc Sport • Twin Discs & Agile Handling',
+    },
+    superbike: {
+      name: 'Douala Superbike 600',
+      specs: '600cc Champion • Carbon & Championship Gold',
+    },
+  };
+  let previewGarageBikeId = 'classic';
+
+  function selectGaragePreviewBike(bikeId) {
+    const id = GARAGE_BIKE_META[bikeId] ? bikeId : 'classic';
+    previewGarageBikeId = id;
+    const meta = GARAGE_BIKE_META[id];
+    if (garagePreviewName) garagePreviewName.textContent = meta.name;
+    if (garagePreviewSpecs) garagePreviewSpecs.textContent = meta.specs;
+    if (garageBikeCards) {
+      garageBikeCards.forEach((card) => {
+        card.classList.toggle('preview-selected', card.dataset.garageBike === id);
+      });
+    }
+    if (window.BendskinUltra3D && typeof window.BendskinUltra3D.setGarageBike === 'function') {
+      window.BendskinUltra3D.setGarageBike(id);
+    }
+  }
+
+  function openGarageModal() {
+    if (!garageModal) return;
+    syncCoinDisplays();
+    garageModal.classList.remove('hidden');
+    selectGaragePreviewBike(previewGarageBikeId);
+    if (
+      garageBikeCanvas &&
+      window.BendskinUltra3D &&
+      typeof window.BendskinUltra3D.initGaragePreview === 'function'
+    ) {
+      window.BendskinUltra3D.initGaragePreview(garageBikeCanvas, previewGarageBikeId);
+    }
+  }
+
+  function closeGarageModal() {
+    if (garageModal) garageModal.classList.add('hidden');
+    if (window.BendskinUltra3D && typeof window.BendskinUltra3D.stopGaragePreview === 'function') {
+      window.BendskinUltra3D.stopGaragePreview();
+    }
+  }
+
+  if (btnOpenGarage && garageModal) {
+    btnOpenGarage.addEventListener('click', openGarageModal);
+  }
+  if (btnCloseGarage && garageModal) {
+    btnCloseGarage.addEventListener('click', closeGarageModal);
+  }
+  if (garageModal) {
+    garageModal.addEventListener('click', (event) => {
+      if (event.target === garageModal) closeGarageModal();
+    });
+  }
+  if (garageBikeCards) {
+    garageBikeCards.forEach((card) => {
+      card.addEventListener('click', () => selectGaragePreviewBike(card.dataset.garageBike));
+      card.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectGaragePreviewBike(card.dataset.garageBike);
+        }
+      });
+    });
+  }
   btnGameoverLeaderboard.addEventListener('click', openLeaderboard);
   btnCloseLeaderboard.addEventListener('click', closeLeaderboard);
   if (btnCloseSettings) btnCloseSettings.addEventListener('click', closeSettings);
@@ -3336,15 +4520,6 @@
     });
   });
 
-  if (inputAdsensePub) {
-    inputAdsensePub.addEventListener('change', () => {
-      userSettings.adsensePublisherId = normalizeAdsenseId(inputAdsensePub.value);
-      saveSettings(userSettings);
-      applySettingsUi();
-      initAdSense(userSettings.adsensePublisherId);
-    });
-  }
-
   if (btnModeAuto) {
     btnModeAuto.addEventListener('click', () => {
       userSettings.driveMode = 'auto';
@@ -3355,6 +4530,20 @@
   if (btnModeManual) {
     btnModeManual.addEventListener('click', () => {
       userSettings.driveMode = 'manual';
+      saveSettings(userSettings);
+      applySettingsUi();
+    });
+  }
+  if (btnHandRight) {
+    btnHandRight.addEventListener('click', () => {
+      userSettings.controlHandedness = 'right';
+      saveSettings(userSettings);
+      applySettingsUi();
+    });
+  }
+  if (btnHandLeft) {
+    btnHandLeft.addEventListener('click', () => {
+      userSettings.controlHandedness = 'left';
       saveSettings(userSettings);
       applySettingsUi();
     });
@@ -3546,6 +4735,27 @@
   // =========================================================
   // 10. Near-Miss Combo & Shrunk-AABB Collision Detection
   // =========================================================
+  let coinSyncTimerId = null;
+  function scheduleCoinCloudSync() {
+    if (!playerProfile || playerProfile.accountType !== 'registered') return;
+    if (coinSyncTimerId) window.clearTimeout(coinSyncTimerId);
+    const snapshotProfile = { ...playerProfile };
+    const snapshotCoins = savedCoinBank;
+    coinSyncTimerId = window.setTimeout(() => {
+      coinSyncTimerId = null;
+      leaderboardService.syncAccountCoins(snapshotProfile, snapshotCoins);
+    }, 1500);
+  }
+
+  function addCoins(amount) {
+    if (!amount || amount <= 0) return;
+    runCoins += amount;
+    savedCoinBank += amount;
+    saveCoinBank(savedCoinBank, playerProfile && playerProfile.playerId);
+    syncCoinDisplays();
+    scheduleCoinCloudSync();
+  }
+
   function triggerNearMiss(entity, cfg) {
     entity.nearMissAwarded = true;
     closeCallCount += 1;
@@ -3557,12 +4767,13 @@
     const bonus = COMBO.BASE_BONUS_METERS * comboMultiplier;
     distanceMeters += bonus;
     bonusMetersTotal += bonus;
+    addCoins(1);
 
     const bikeX = getHandlebarBaseX();
     const label =
       comboMultiplier >= 2
-        ? `SHARP DODGE! x${comboMultiplier} (+${bonus}m)`
-        : `CLOSE CALL! +${bonus}m`;
+        ? `SHARP DODGE! +1 COIN • x${comboMultiplier}`
+        : `SHARP DODGE! +1 COIN`;
 
     addPopup(label, bikeX, getBottomY() - 155, '#fde047');
     sound.playNearMiss(Math.min(8, comboMultiplier), cfg.isVehicle);
@@ -3577,24 +4788,41 @@
       const cfg = ENTITY_CONFIG[entity.type];
 
       if (cfg.kind === 'collectible') {
+        const pickupLane = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
+        const collectBand = magnetTimer > 0 && entity.type === 'coin' ? 0.72 : 0.45;
         if (
           !entity.collected &&
           entity.z >= COLLISION.COLLECT_MIN_Z &&
           entity.z <= COLLISION.COLLECT_MAX_Z &&
-          Math.abs(currentLane - entity.lane) < 0.45
+          Math.abs(currentLane - pickupLane) < collectBand
         ) {
           entity.collected = true;
           collectibleCount += 1;
-          distanceMeters += cfg.bonusMeters;
-          bonusMetersTotal += cfg.bonusMeters;
-          const proj = projectPoint(entity.lane, entity.z);
-          addPopup(cfg.label, proj.x, proj.y - 36, cfg.color);
+          const proj = projectPoint(pickupLane, entity.z);
+
+          if (entity.type === 'coin') {
+            addCoins(cfg.coins || 10);
+            addPopup('+10 COINS!', proj.x, proj.y - 36, cfg.color);
+          } else if (entity.type === 'fuel_can') {
+            fuelBoostTimer = POWERUPS.FUEL_DURATION;
+            speedKmh = Math.min(SPEED_CURVE.MAX_KMH, Math.max(speedKmh + 28, 125));
+            addPopup('NITRO FUEL BOOST!', proj.x, proj.y - 36, cfg.color);
+          } else if (entity.type === 'shield') {
+            shieldTimer = POWERUPS.SHIELD_DURATION;
+            addPopup('IMMUNITY SHIELD!', proj.x, proj.y - 36, cfg.color);
+          } else if (entity.type === 'magnet') {
+            magnetTimer = POWERUPS.MAGNET_DURATION;
+            addPopup('COIN MAGNET!', proj.x, proj.y - 36, cfg.color);
+          }
           sound.playCollect();
         }
         continue;
       }
 
-      const laneDiff = Math.abs(currentLane - entity.lane);
+      if (entity.shieldIgnored) continue;
+
+      const entityLane = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
+      const laneDiff = Math.abs(currentLane - entityLane);
 
       // Remember if the rider was lined up in front of this hazard before swerving
       if (
@@ -3624,22 +4852,27 @@
         }
       }
 
-      // Hazard Crash Danger Zone: z >= 0.88 && z <= 1.0
+      // Hazard Crash Danger Zone: z >= 0.87 && z <= 0.97
       if (entity.z < COLLISION.DANGER_MIN_Z || entity.z > COLLISION.DANGER_MAX_Z) {
         continue;
       }
 
-      const proj = projectPoint(entity.lane, entity.z);
+      const proj = projectPoint(entityLane, entity.z);
       const obsHalfW = cfg.width * proj.scale * 0.5 * COLLISION.AABB_SHRINK;
       const horizontalOverlap = Math.abs(bikeX - proj.x) < bikeHalfW + obsHalfW;
 
-      // Pothole edge-graze rattle (breaks combo without ending run)
+      // Pothole edge-graze rattle (breaks combo unless shielded)
       if (
         entity.type === 'pothole' &&
         !entity.rattled &&
         laneDiff >= cfg.laneHalfSpan &&
         laneDiff < cfg.rattleSpan
       ) {
+        if (shieldTimer > 0) {
+          entity.rattled = true;
+          entity.shieldIgnored = true;
+          continue;
+        }
         entity.rattled = true;
         rattleTimer = 0.25;
         comboChain = 0;
@@ -3651,6 +4884,19 @@
       }
 
       if (horizontalOverlap && laneDiff < cfg.laneHalfSpan) {
+        if (shieldTimer > 0) {
+          entity.shieldIgnored = true;
+          if (cfg.isVehicle) {
+            entity.worldZ = playerZ + 11;
+            entity.z = worldZToNormalizedZ(entity.worldZ);
+          } else {
+            entity.collected = true;
+          }
+          crashShakeTimer = 0.12;
+          sound.playBump();
+          addPopup('SHIELD SMASH!', bikeX, getBottomY() - 145, '#38bdf8');
+          continue;
+        }
         if (cfg.isVehicle && speedKmh <= COLLISION.VEHICLE_BUMP_MAX_KMH) {
           if ((entity.bumpCooldown || 0) <= 0) {
             entity.bumpCooldown = 0.65;
@@ -3668,7 +4914,8 @@
           }
           continue;
         }
-        triggerGameOver(true);
+        const impactXNorm = Math.max(0.18, Math.min(0.82, proj.x / LOGICAL_WIDTH));
+        triggerGameOver(true, impactXNorm);
         return;
       }
     }
@@ -3680,32 +4927,43 @@
   function updateSpeedCurve(dt) {
     const braking = isBrakingActive();
     const throttling = isThrottlingActive();
+    const nitroActive = fuelBoostTimer > 0;
+    const nitroExtra = nitroActive ? SPEED_CURVE.NITRO_BONUS_KMH : 0;
 
     if (braking) {
       const floorKmh = userSettings.driveMode === 'manual' ? 0 : 14;
-      speedKmh = Math.max(floorKmh, speedKmh - 84 * dt);
+      speedKmh = Math.max(floorKmh, speedKmh - 88 * dt);
       suspensionPitch += (9 - suspensionPitch) * Math.min(1, 14 * dt);
       return;
     }
 
-    if (throttling) {
-      const accelBoost = speedKmh < 80 ? 44 : speedKmh < 130 ? 32 : 20;
-      speedKmh = Math.min(SPEED_CURVE.MAX_KMH, speedKmh + accelBoost * dt);
-      suspensionPitch += (-5 - suspensionPitch) * Math.min(1, 12 * dt);
+    // As time and distance climb, top/cruise speeds rise smoothly
+    const timeRamp = Math.min(54, runDurationSeconds * 0.78 + distanceMeters * 0.008);
+
+    if (throttling || nitroActive) {
+      const baseTop = userSettings.driveMode === 'manual'
+        ? Math.min(182, 152 + runDurationSeconds * 0.48)
+        : Math.min(SPEED_CURVE.AUTO_TOP_KMH, 138 + runDurationSeconds * 0.45);
+      const targetMax = Math.min(SPEED_CURVE.MAX_KMH, baseTop + nitroExtra);
+      const accelBoost = nitroActive
+        ? 68
+        : speedKmh < 80
+        ? 46
+        : speedKmh < 130
+        ? 34
+        : 22;
+      speedKmh = Math.min(targetMax, speedKmh + accelBoost * dt);
+      suspensionPitch += ((nitroActive ? -7 : -5) - suspensionPitch) * Math.min(1, 12 * dt);
       return;
     }
 
     if (userSettings.driveMode === 'auto') {
-      if (distanceMeters < 300) {
-        speedKmh = Math.min(82, speedKmh + 3.4 * dt);
-      } else if (distanceMeters < 1200) {
-        speedKmh = Math.min(138, speedKmh + 4.8 * dt);
-      } else {
-        speedKmh = Math.min(SPEED_CURVE.AUTO_TOP_KMH, speedKmh + 3.2 * dt);
-      }
+      const progressiveTarget = Math.min(SPEED_CURVE.AUTO_TOP_KMH, 76 + timeRamp);
+      const accelRate = speedKmh < 75 ? 16 : 5.4;
+      speedKmh = Math.min(progressiveTarget, speedKmh + accelRate * dt);
       suspensionPitch += (0 - suspensionPitch) * Math.min(1, 8 * dt);
     } else {
-      // Manual coasting gently settles toward cruising crawl when pedals are released
+      // Manual coasting settles smoothly toward a gentle rolling idle unless throttle/brake held
       if (speedKmh > 18) {
         speedKmh = Math.max(18, speedKmh - 18 * dt);
       }
@@ -3727,6 +4985,19 @@
     }
     if (crashShakeTimer > 0) {
       crashShakeTimer = Math.max(0, crashShakeTimer - dt);
+    }
+    if (crashShatterState.active) {
+      crashShatterState.elapsed += dt;
+      for (let s = 0; s < crashShatterState.shards.length; s += 1) {
+        const shard = crashShatterState.shards[s];
+        if (shard.life <= 0) continue;
+        shard.x += shard.vx * dt;
+        shard.y += shard.vy * dt;
+        shard.vx *= Math.max(0, 1 - 1.6 * dt);
+        shard.vy += 980 * dt;
+        shard.rot += shard.vRot * dt;
+        shard.life = Math.max(0, shard.life - dt);
+      }
     }
 
     // Freeze road & obstacles immediately on GAMEOVER or PAUSED
@@ -3799,6 +5070,16 @@
 
     // PLAYING state progression & anti-cheat run telemetry
     runDurationSeconds += dt;
+    if (fuelBoostTimer > 0) fuelBoostTimer = Math.max(0, fuelBoostTimer - dt);
+    if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
+    if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+    if (hornHeld) {
+      hornYieldTimer -= dt;
+      if (hornYieldTimer <= 0) {
+        hornYieldTimer = 0.24;
+        clearTrafficAheadWithHorn(false);
+      }
+    }
     if (manualSteerOverrideTimer > 0) {
       manualSteerOverrideTimer = Math.max(0, manualSteerOverrideTimer - dt);
     }
@@ -3855,19 +5136,88 @@
     worldRollAngle = -leanNormalized * STEERING.MAX_WORLD_ROLL_RAD;
 
     // Stationary hazards stay 100% locked to their asphalt meter coordinates;
-    // Moving vehicles adjust speed smoothly without ever skipping or teleporting.
+    // Moving vehicles maintain constant world speeds and never form 3-lane walls.
     for (let i = entities.length - 1; i >= 0; i -= 1) {
       const entity = entities[i];
       if (entity.bumpCooldown > 0) {
         entity.bumpCooldown = Math.max(0, entity.bumpCooldown - dt);
       }
       const cfg = ENTITY_CONFIG[entity.type];
-      if (cfg.speedKmh > 0) {
-        const stepMeters = cfg.speedKmh * WORLD_SPACE.KMH_TO_MPS * dt;
-        const candidateWorldZ = entity.worldZ + stepMeters;
-        let mustYield = false;
-        let occupiedOtherLanes = 0;
 
+      // Coin Magnet pulls road coins smoothly toward the bike across lanes
+      if (
+        entity.type === 'coin' &&
+        !entity.collected &&
+        magnetTimer > 0 &&
+        entity.worldZ > playerZ - 3 &&
+        entity.worldZ < playerZ + 40
+      ) {
+        if (typeof entity.visualLane !== 'number') {
+          entity.visualLane = entity.lane;
+        }
+        entity.visualLane += (currentLane - entity.visualLane) * Math.min(1, 11 * dt);
+        if (entity.worldZ > playerZ + 2) {
+          entity.worldZ -= 16 * dt;
+        }
+      }
+
+      if (cfg.speedKmh > 0) {
+        if (typeof entity.visualLane !== 'number') {
+          entity.visualLane = entity.lane;
+        }
+        const distAhead = entity.worldZ - playerZ;
+
+        // Ambient mid-range lane telegraph (~0.72s turn signal before shifting smoothly)
+        if (
+          !entity.yieldChecked &&
+          typeof entity.pendingLane !== 'number' &&
+          distAhead > 34 &&
+          distAhead < 85 &&
+          speedKmh > cfg.speedKmh + 22 &&
+          Math.abs(entity.visualLane - currentLane) < 0.55
+        ) {
+          entity.yieldChecked = true;
+          if (Math.random() < 0.55) {
+            tryYieldVehicleLane(entity, false);
+          }
+        }
+
+        // Phase 1: Flash turn-signal indicator cleanly inside current lane BEFORE shifting
+        if (entity.signalTimer > 0) {
+          entity.signalTimer = Math.max(0, entity.signalTimer - dt);
+          if (entity.signalTimer === 0 && typeof entity.pendingLane === 'number') {
+            const unsafeLateMerge =
+              !entity.yielding &&
+              distAhead > -2 &&
+              distAhead < 22 &&
+              Math.abs(entity.pendingLane - targetLane) < 0.75;
+            if (
+              unsafeLateMerge ||
+              !isLaneClearForVehicle(entity.pendingLane, entity.worldZ, entity, 14)
+            ) {
+              entity.pendingLane = null;
+              entity.signalDir = 0;
+              entity.yielding = false;
+            } else {
+              entity.lane = entity.pendingLane;
+              entity.pendingLane = null;
+            }
+          }
+        }
+
+        // Phase 2: Smooth lateral lane slide while keeping blinker lit until settled
+        if (Math.abs(entity.visualLane - entity.lane) > 0.004) {
+          entity.visualLane += (entity.lane - entity.visualLane) * Math.min(1, 3.4 * dt);
+        } else {
+          entity.visualLane = entity.lane;
+          if (typeof entity.pendingLane !== 'number') {
+            entity.signalDir = 0;
+            entity.yielding = false;
+          }
+        }
+
+        let effectiveKmh = cfg.speedKmh;
+        let sameLaneBlocker = null;
         for (let j = 0; j < entities.length; j += 1) {
           if (j === i) continue;
           const other = entities[j];
@@ -3875,30 +5225,36 @@
           if (
             other.lane === entity.lane &&
             other.worldZ > entity.worldZ &&
-            other.worldZ - candidateWorldZ < 20
+            other.worldZ - entity.worldZ < 24
           ) {
-            mustYield = true;
+            sameLaneBlocker = other;
             break;
           }
-          if (
-            other.lane !== entity.lane &&
-            Math.abs(other.worldZ - candidateWorldZ) < 18
-          ) {
-            occupiedOtherLanes += 1;
+        }
+
+        if (sameLaneBlocker) {
+          const merged = tryYieldVehicleLane(entity, false);
+          const blockerCfg = ENTITY_CONFIG[sameLaneBlocker.type];
+          if (!merged && blockerCfg.isVehicle && sameLaneBlocker.worldZ - entity.worldZ < 18) {
+            effectiveKmh = Math.max(46, Math.min(cfg.speedKmh, blockerCfg.speedKmh));
           }
         }
 
-        if (!mustYield && occupiedOtherLanes >= 2) {
-          mustYield = true;
+        const candidateWorldZ = entity.worldZ + effectiveKmh * WORLD_SPACE.KMH_TO_MPS * dt;
+        const otherLanesOccupied = getOccupiedOtherLanesSet(entity.lane, candidateWorldZ, entity, 15);
+        // Prevent any moving vehicle from sitting alongside 2 other blocked lanes to seal the road
+        if (otherLanesOccupied.size >= 2) {
+          if (!tryYieldVehicleLane(entity, false) && entity.worldZ > playerZ + 18) {
+            effectiveKmh = Math.max(effectiveKmh, cfg.speedKmh + 24);
+          }
         }
 
-        entity.braking = mustYield;
-        const effectiveStep = mustYield ? stepMeters * 0.25 : stepMeters;
-        entity.worldZ += effectiveStep;
+        entity.braking = false;
+        const stepMeters = effectiveKmh * WORLD_SPACE.KMH_TO_MPS * dt;
+        entity.worldZ += stepMeters;
         entity.wheelPhase =
-          ((entity.wheelPhase || 0) + dt * (cfg.speedKmh * (mustYield ? 0.08 : 0.25))) %
-          (Math.PI * 2);
-      } else if (typeof entity.lockedWorldZ === 'number') {
+          ((entity.wheelPhase || 0) + dt * (effectiveKmh * 0.25)) % (Math.PI * 2);
+      } else if (entity.type !== 'coin' && typeof entity.lockedWorldZ === 'number') {
         entity.worldZ = entity.lockedWorldZ;
         entity.braking = false;
       }
@@ -4025,9 +5381,9 @@
   }
 
   function drawSkyAndHorizon(horizonY) {
-    const isLow = userSettings.graphicsQuality === 'low';
-    const isHigh3D = isQualityAtLeast('high');
-    const isUltra = userSettings.graphicsQuality === 'ultra';
+    const isLow = false;
+    const isHigh3D = isQualityAtLeast('low');
+    const isUltra = isQualityAtLeast('high');
 
     if (isLow) {
       ctx.fillStyle = '#13243f';
@@ -4235,9 +5591,9 @@
     const bottomY = getBottomY();
     const cameraZ = getActiveCameraZ();
     const segLen = WORLD_SPACE.ROAD_SEGMENT_METERS;
-    const isLow = userSettings.graphicsQuality === 'low';
-    const isHigh3D = isQualityAtLeast('high');
-    const isUltra = userSettings.graphicsQuality === 'ultra';
+    const isLow = false;
+    const isHigh3D = isQualityAtLeast('low');
+    const isUltra = isQualityAtLeast('high');
 
     // Dusty laterite earth shoulders
     if (isLow) {
@@ -4446,9 +5802,9 @@
     const buildingLane = prop.side < 0 ? -1.45 : 3.45;
     const p = projectPoint(laneCoord, prop.z);
     const s = p.scale;
-    const isLow = userSettings.graphicsQuality === 'low';
-    const isHigh3D = isQualityAtLeast('high');
-    const isUltra = userSettings.graphicsQuality === 'ultra';
+    const isLow = false;
+    const isHigh3D = isQualityAtLeast('low');
+    const isUltra = isQualityAtLeast('high');
     const horizonAlpha = Math.min(1, prop.z / 0.05);
 
     ctx.save();
@@ -4670,12 +6026,12 @@
   }
 
   function drawUltra3DEntity(entity) {
-    const lane = entity.lane;
+    const lane = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
     const zNear = entity.worldZ;
     const wheelPhase = entity.wheelPhase || 0;
     const p = projectPoint(lane, entity.z);
     const s = p.scale;
-    const isUltra = userSettings.graphicsQuality === 'ultra';
+    const isUltra = isQualityAtLeast('high');
 
     switch (entity.type) {
       case 'pothole': {
@@ -5057,19 +6413,55 @@
     return false;
   }
 
+  function drawCanvasVehicleSignals(entity, p, s) {
+    const cfg = ENTITY_CONFIG[entity.type];
+    if (!cfg || !cfg.isVehicle) return;
+    const laneFloat = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
+    const laneErr = entity.lane - laneFloat;
+    const sigDir = entity.signalDir || (laneErr < -0.02 ? -1 : laneErr > 0.02 ? 1 : 0);
+    if (!sigDir) return;
+    const blinkOn = Math.floor(performance.now() * 0.0075) % 2 === 0;
+    if (!blinkOn) return;
+
+    const halfSpread =
+      entity.type === 'rival_moto' ? 14 : entity.type === 'timber_truck' ? 40 : 34;
+    const sigY = p.y - (entity.type === 'rival_moto' ? 30 : 28) * s;
+    const sigX = p.x + sigDir * halfSpread * s;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+    ctx.beginPath();
+    ctx.arc(sigX, sigY, 13 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(sigX, sigY, 6 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fffbeb';
+    ctx.font = `900 ${Math.max(8, Math.round(12 * s))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sigDir < 0 ? '<' : '>', sigX, sigY - 12 * s);
+    ctx.restore();
+  }
+
   function drawEntity(entity) {
     if (entity.z < 0.008 || entity.z > 1.06) return;
-    const p = projectPoint(entity.lane, entity.z);
+    const entityLane = typeof entity.visualLane === 'number' ? entity.visualLane : entity.lane;
+    const p = projectPoint(entityLane, entity.z);
     const s = p.scale;
     const wheelPhase = entity.wheelPhase || 0;
-    const isLow = userSettings.graphicsQuality === 'low';
-    const isHigh3D = isQualityAtLeast('high');
+    const isLow = false;
+    const isHigh3D = isQualityAtLeast('low');
     const horizonAlpha = Math.min(1, entity.z / 0.05);
 
     ctx.save();
     ctx.globalAlpha = horizonAlpha;
 
     if (isHigh3D && drawUltra3DEntity(entity)) {
+      drawCanvasVehicleSignals(entity, p, s);
       ctx.restore();
       return;
     }
@@ -5337,54 +6729,98 @@
 
       case 'fuel_can': {
         const bob = Math.sin(engineVibPhase * 0.22 + entity.worldZ * 0.4) * 4;
+        const pulse = 1 + Math.sin(engineVibPhase * 0.35 + entity.worldZ * 0.2) * 0.08;
         ctx.translate(0, bob - 18);
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
         ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#dc2626';
-        drawRoundedRect(-14, -18, 28, 34, 5);
+        ctx.fillStyle = '#ea580c';
+        drawRoundedRect(-14, -18, 28, 34, 6);
         ctx.fill();
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(-10, -14, 20, 6);
+        ctx.fillStyle = '#fde047';
         ctx.fillRect(-4, -24, 8, 6);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
+        // Custom vector flame crest (no sticker/emoji)
+        ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.moveTo(-8, -8);
-        ctx.lineTo(8, 8);
-        ctx.moveTo(8, -8);
-        ctx.lineTo(-8, 8);
-        ctx.stroke();
+        ctx.moveTo(0, -8);
+        ctx.quadraticCurveTo(9, 1, 0, 11);
+        ctx.quadraticCurveTo(-9, 1, 0, -8);
+        ctx.fill();
         break;
       }
 
-      case 'plantain': {
+      case 'shield': {
         const bob = Math.sin(engineVibPhase * 0.22 + entity.worldZ * 0.4) * 4;
+        const pulse = 1 + Math.sin(engineVibPhase * 0.28) * 0.08;
         ctx.translate(0, bob - 18);
-        ctx.fillStyle = 'rgba(132, 204, 22, 0.25)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
         ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.arc(0, 0, 26 * pulse, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#eab308';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        [-8, 0, 8].forEach((offsetX) => {
-          ctx.beginPath();
-          ctx.arc(offsetX, 0, 14, -0.9, 1.4);
-          ctx.stroke();
-        });
-        ctx.fillStyle = '#65a30d';
-        ctx.fillRect(-3, -17, 6, 7);
+        // Custom sculpted shield coat-of-arms
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(15, -12);
+        ctx.lineTo(13, 4);
+        ctx.quadraticCurveTo(0, 19, 0, 19);
+        ctx.quadraticCurveTo(0, 19, -13, 4);
+        ctx.lineTo(-15, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(-2.5, -9, 5, 16);
+        ctx.fillRect(-8, -3.5, 16, 5);
+        break;
+      }
+
+      case 'magnet': {
+        const bob = Math.sin(engineVibPhase * 0.24 + entity.worldZ * 0.35) * 4;
+        const spin = Math.sin(engineVibPhase * 0.12 + entity.worldZ * 0.15) * 0.25;
+        ctx.translate(0, bob - 18);
+        ctx.rotate(spin);
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+        // Custom U-shaped horseshoe magnet with chrome poles
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 7.5;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.arc(0, -3, 12, 0, Math.PI, false);
+        ctx.stroke();
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(-15.5, -15, 7, 13);
+        ctx.fillRect(8.5, -15, 7, 13);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-15.5, -18, 7, 5);
+        ctx.fillRect(8.5, -18, 7, 5);
+        // Animated magnetic waves
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, -18, 6 + (Math.sin(engineVibPhase * 0.35) + 1) * 2.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
         break;
       }
 
       case 'coin': {
         const bob = Math.sin(engineVibPhase * 0.25 + entity.worldZ * 0.4) * 4;
+        const spinWidth = Math.max(0.28, Math.abs(Math.cos(engineVibPhase * 0.18 + entity.worldZ * 0.3)));
         ctx.translate(0, bob - 18);
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.3)';
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
         ctx.beginPath();
-        ctx.arc(0, 0, 21, 0, Math.PI * 2);
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
         ctx.fill();
+        ctx.scale(spinWidth, 1);
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
         ctx.arc(0, 0, 14, 0, Math.PI * 2);
@@ -5409,10 +6845,11 @@
     }
 
     ctx.restore();
+    drawCanvasVehicleSignals(entity, p, s);
   }
 
   function drawWindStreaks() {
-    if (currentState !== GAME_STATE.PLAYING || userSettings.graphicsQuality === 'low') return;
+    if (currentState !== GAME_STATE.PLAYING) return;
     const intensity = Math.max(0, Math.min(1, (speedKmh - 75) / 75));
     if (intensity <= 0.04) return;
 
@@ -5497,7 +6934,7 @@
     ctx.stroke();
 
     // Ultra HD+: live approaching/passed vehicle headlights in side mirror
-    if (userSettings.graphicsQuality === 'ultra') {
+    if (isQualityAtLeast('high')) {
       entities.forEach((ent) => {
         if (!ENTITY_CONFIG[ent.type].isVehicle) return;
         const ahead = ent.worldZ - cameraZ;
@@ -5607,7 +7044,7 @@
 
   function drawCockpitHandlebars() {
     const baseX = getHandlebarBaseX();
-    const baseY = logicalHeight - 34;
+    const baseY = logicalHeight - 28;
     const rattleX = rattleTimer > 0 ? Math.sin(rattleTimer * 95) * 6 : 0;
     const rattleY = rattleTimer > 0 ? Math.cos(rattleTimer * 110) * 4 : 0;
     const engineBob = Math.sin(engineVibPhase) * (0.8 + (speedKmh / SPEED_CURVE.MAX_KMH) * 0.7);
@@ -5622,10 +7059,11 @@
 
     ctx.save();
     ctx.translate(baseX + rattleX, baseY + rattleY + engineBob + suspensionPitch * 1.8 + wheeliePitch);
+    ctx.scale(0.72, 0.72);
     ctx.rotate(handlebarAngle);
 
-    // Warm forward headlight cone (enabled on High & Ultra 3D)
-    if (isQualityAtLeast('high')) {
+    // Warm forward headlight cone (enabled across all upgraded 2.5D/3D tiers)
+    if (isQualityAtLeast('low')) {
       const beamGrad = ctx.createLinearGradient(0, -245, 0, -32);
       beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
       beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0.16)');
@@ -5774,6 +7212,34 @@
     });
 
     drawInstrumentCluster(kmh, braking);
+
+    // Timed Power-Up cockpit effects for 2D/Normal/High modes
+    if (shieldTimer > 0) {
+      const pulse = 0.22 + Math.sin(engineVibPhase * 0.28) * 0.08;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse * 2.2})`;
+      ctx.fillStyle = `rgba(14, 165, 233, ${pulse * 0.45})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -32, 165, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.fill();
+    }
+    if (magnetTimer > 0) {
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)';
+      ctx.lineWidth = 2.5;
+      const rad = 42 + ((engineVibPhase * 2.2) % 24);
+      ctx.beginPath();
+      ctx.arc(0, -34, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (fuelBoostTimer > 0) {
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(side * 135, -35, 18, 70, side * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
     ctx.restore();
   }
 
@@ -5806,6 +7272,59 @@
   }
 
   function render() {
+    if (ultra3DEnabled && window.BendskinUltra3D) {
+      ctx.clearRect(0, 0, LOGICAL_WIDTH, logicalHeight);
+      const activeSteerDir = Math.max(-1, Math.min(1, (targetLane - currentLane) * 1.4));
+      window.BendskinUltra3D.renderFrame({
+        quality: userSettings.graphicsQuality,
+        cameraZ: getActiveCameraZ(),
+        currentLane,
+        handlebarAngle,
+        worldRollAngle,
+        suspensionPitch,
+        speedKmh,
+        braking: isBrakingActive(),
+        throttling: isThrottlingActive(),
+        hornHeld,
+        steerDir: activeSteerDir,
+        distanceMeters,
+        rattleTimer,
+        celebrationTimer,
+        engineVibPhase,
+        roadsideProps,
+        entities,
+        targetBestLineMeters,
+        rivalActive: rivalChallenge.active,
+        rivalDefeated: rivalChallenge.defeatedThisRun,
+        rivalMeters: rivalChallenge.targetMeters,
+        powerups: {
+          fuelBoost: fuelBoostTimer,
+          shield: shieldTimer,
+          magnet: magnetTimer,
+        },
+        crashShakeTimer,
+        isRunning: currentState === GAME_STATE.PLAYING || currentState === GAME_STATE.PAUSED,
+      });
+
+      const shakeAmp = crashShakeTimer > 0 ? (crashShakeTimer / 0.25) * 8 : 0;
+      const shakeX = shakeAmp > 0 ? Math.sin(crashShakeTimer * 180) * shakeAmp : 0;
+      const shakeY = shakeAmp > 0 ? Math.cos(crashShakeTimer * 210) * shakeAmp : 0;
+
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+      drawWindStreaks();
+      drawCelebrationParticles();
+      drawFloatingPopups();
+      ctx.restore();
+
+      if (crashFlash > 0) {
+        ctx.fillStyle = `rgba(220, 38, 38, ${crashFlash * 0.45})`;
+        ctx.fillRect(0, 0, LOGICAL_WIDTH, logicalHeight);
+      }
+      renderBrokenScreenOverlay();
+      return;
+    }
+
     ctx.fillStyle = '#0b162c';
     ctx.fillRect(0, 0, LOGICAL_WIDTH, logicalHeight);
 
@@ -5850,6 +7369,7 @@
       ctx.fillStyle = `rgba(220, 38, 38, ${crashFlash * 0.45})`;
       ctx.fillRect(0, 0, LOGICAL_WIDTH, logicalHeight);
     }
+    renderBrokenScreenOverlay();
   }
 
   // =========================================================
@@ -5872,11 +7392,32 @@
   resizeCanvas();
   initAmbientWorld(0);
   applySettingsUi();
-  initAdSense(userSettings.adsensePublisherId);
+  initAdSense(ADSENSE_BACKGROUND_PUB_ID);
   parseRivalChallengeFromUrl();
   updateHomeAccountUi();
+  syncCoinDisplays();
   showScreen(GAME_STATE.START);
   updateHudDisplay();
   leaderboardService.syncFromFirestore();
+  // Read-only road snapshot for local automated bot testing
+  window.__bendskinBotView = () => ({
+    state: currentState,
+    score: Math.floor(distanceMeters),
+    targetLane,
+    currentLane,
+    speedKmh,
+    shieldActive: shieldTimer > 0,
+    entities: entities.map((e) => {
+      const cfg = ENTITY_CONFIG[e.type] || {};
+      return {
+        type: e.type,
+        kind: cfg.kind || 'hazard',
+        isVehicle: Boolean(cfg.isVehicle),
+        lane: e.lane,
+        z: e.z,
+      };
+    }),
+  });
+
   window.requestAnimationFrame(gameLoop);
 })();
